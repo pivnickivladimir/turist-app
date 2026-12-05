@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
@@ -41,6 +42,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Ako u bazi vec postoji ijedna usluga, ne radi nista.
  */
 @Component
+@Order(3)
 @ConditionalOnBooleanProperty("app.demo-podaci.ucitaj")
 public class DemoPodaciSeeder implements ApplicationRunner {
 

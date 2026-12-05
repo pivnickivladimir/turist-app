@@ -32,7 +32,7 @@ Spring Boot **4.2**, Java 25, Hibernate 7, Jackson **3** (paket `tools.jackson.*
 - `security/`: `JwtServis` (izdaje i proverava HS256 tokene; ključ `app.jwt.tajna` / `JWT_TAJNA`, najmanje 32 znaka, trajanje `JWT_TRAJANJE_DANA`), `KorisnikJwtKonverter` (uloge iz **baze** pri svakom zahtevu → `ROLE_X`, pa nova uloga važi odmah) i `GreskaPristupa` (401/403 iz Spring Security-ja u obliku `ApiError`).
 - `config/PripremaNaloga.java`: pri pokretanju jednokratno prebacuje staru kolonu `korisnik.uloga` u `korisnik_uloga` i daje `ADMIN` nalogu iz `ADMIN_EMAIL` (`app.admin-email`).
 - `config/SecurityConfig.java`: stateless JWT (`spring-boot-starter-security-oauth2-resource-server`), CORS za `localhost:5173`. Lista `JAVNO` (javni `GET`-ovi, ugovor, registracija, prijava, health) je `permitAll`, `/api/admin/**` traži `hasRole("ADMIN")`, sve ostalo traži token. Na javnim putanjama `BearerTokenResolver` **ignoriše token**, da istekao token ne bi dao 401 na javnim stranicama. Novi javni endpoint se dodaje u `JAVNO`.
-- `seed/`: `DemoPodaciSeeder` pri pokretanju upisuje `resources/seed/demo-podaci.json` **samo u praznu bazu** (ako nema nijedne usluge). Isključuje se sa `app.demo-podaci.ucitaj=false` ili `DEMO_PODACI=false`. JSON je kopija nekadašnjih frontend demo podataka i više ne zavisi od frontenda. `MigracijaKategorija` (pre seedera) jednokratno prebacuje staru bazu sa kategorija `vodic`/`smestaj`/`iskustvo` na nove.
+- `seed/`: `DemoPodaciSeeder` pri pokretanju upisuje `resources/seed/demo-podaci.json` **samo u praznu bazu** (ako nema nijedne usluge). Isključuje se sa `app.demo-podaci.ucitaj=false` ili `DEMO_PODACI=false`. JSON je kopija nekadašnjih frontend demo podataka i više ne zavisi od frontenda. `DemoNaloziSeeder` (`@Order(4)`, posle `DemoPodaciSeeder` koji je `@Order(3)`) pravi tri demo naloga za prezentaciju (`turista@`, `ponudjac@`, `admin@kapija.test`, lozinka u `app.demo-nalozi.lozinka`; ponuđač sa odobrenim profilom u Beogradu); podaci i tok prezentacije u **`docs/DEMO-NALOZI.md`**. Isključuje se sa `DEMO_NALOZI=false` (obavezno pre produkcije). `MigracijaKategorija` (pre seedera) jednokratno prebacuje staru bazu sa kategorija `vodic`/`smestaj`/`iskustvo` na nove.
 
 **Provera backenda:** `.\mvnw.cmd test` (test pokreće ceo kontekst uz lokalni MySQL, pa Spring proverava i sve upite). Za endpointe: pokreni backend i pozovi ih sa `curl` (npr. `curl http://localhost:8080/api/usluge?grad=beograd`). Kad se dodaje endpoint iz `docs/API.md`, uporedi odgovor sa ugovorom polje po polje.
 
@@ -99,7 +99,9 @@ Bez pokrenutog backenda frontend prikazuje poruku „Server trenutno ne odgovara
 4. **Posle odluke dokumenti se brišu** (iz baze i sa diska). Trajno ostaje samo zapis o prihvatanju ugovora i ko je i kada odlučio.
 5. Uloge su **skup** (`korisnik.uloge`). `ADMIN` dobija nalog sa emailom iz `ADMIN_EMAIL`. Prijava preko **JWT** tokena.
 
-**Kako napraviti admina lokalno:** pokreni backend sa `ADMIN_EMAIL` (u PowerShell-u `$env:ADMIN_EMAIL='tvoj@email'; .\mvnw.cmd spring-boot:run`), pa se registruj (ili prijavi, ako nalog već postoji) tim emailom. U meniju naloga se pojavi „Zahtevi ponuđača“.
+**Demo nalozi (turista, ponuđač, admin):** prave se sami pri pokretanju backenda, vidi `docs/DEMO-NALOZI.md`. Za prezentaciju: tri odvojena prozora (običan, Incognito, drugi pretraživač), jer se prijava čuva po pretraživaču.
+
+**Kako napraviti (drugog) admina lokalno:** pokreni backend sa `ADMIN_EMAIL` (u PowerShell-u `$env:ADMIN_EMAIL='tvoj@email'; .\mvnw.cmd spring-boot:run`), pa se registruj (ili prijavi, ako nalog već postoji) tim emailom. U meniju naloga se pojavi „Zahtevi ponuđača“.
 
 **Nalozi u lokalnoj bazi:** nalozi se čuvaju u MySQL-u svakog računara; stari demo nalozi iz localStorage-a ne važe. Stara kolona `korisnik.uloga` se pri prvom pokretanju sama prebacuje u tabelu `korisnik_uloga` (`config/PripremaNaloga`).
 
