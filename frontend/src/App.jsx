@@ -6,6 +6,7 @@ import { AdminUsluga, AdminUsluge } from './pages/AdminUsluge'
 import { AdminZahtev, AdminZahtevi } from './pages/AdminZahtevi'
 import FormaUsluge from './pages/FormaUsluge'
 import MojeUsluge from './pages/MojeUsluge'
+import Omiljene from './pages/Omiljene'
 import Nalog, { NalogProfil } from './pages/Nalog'
 import Pocetna from './pages/Pocetna'
 import PostaniPonudjac from './pages/PostaniPonudjac'
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="/registracija" element={<Prijava registracija />} />
         <Route path="/nalog" element={<ZasticenaRuta><Nalog /></ZasticenaRuta>}>
           <Route index element={<NalogProfil />} />
+          <Route path="omiljene" element={<Omiljene />} />
           <Route path="usluge" element={<ZasticenaRuta uloga="PONUDJAC"><MojeUsluge /></ZasticenaRuta>} />
           <Route path="usluge/nova" element={<ZasticenaRuta uloga="PONUDJAC"><FormaUsluge /></ZasticenaRuta>} />
           <Route path="usluge/:slug" element={<ZasticenaRuta uloga="PONUDJAC"><FormaUsluge /></ZasticenaRuta>} />

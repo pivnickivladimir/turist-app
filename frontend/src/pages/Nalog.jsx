@@ -10,7 +10,7 @@ import { datum } from '../utils/datum'
 const TABOVI = [
   { naziv: 'Profil', putanja: '/nalog' },
   { naziv: 'Moje usluge', putanja: '/nalog/usluge', samoPonudjac: true },
-  { naziv: 'Omiljene', uskoro: true },
+  { naziv: 'Omiljene', putanja: '/nalog/omiljene' },
   { naziv: 'Rezervacije', uskoro: true },
 ]
 

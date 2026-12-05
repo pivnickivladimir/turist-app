@@ -50,7 +50,11 @@ public class UslugaService {
 	 * Cene, naslovne slike i ocene se ucitavaju sa po jednim upitom za sve usluge.
 	 */
 	public List<UslugaKratkoDto> lista(String grad, String kategorija, String ponudjac) {
-		List<Usluga> lista = usluge.pretraga(prazno(grad), prazno(kategorija), prazno(ponudjac));
+		return kartice(usluge.pretraga(prazno(grad), prazno(kategorija), prazno(ponudjac)));
+	}
+
+	/** Kartice za date usluge, istim redom (grad, kategorija i ponudjac moraju biti vec ucitani). */
+	List<UslugaKratkoDto> kartice(List<Usluga> lista) {
 		if (lista.isEmpty()) {
 			return List.of();
 		}

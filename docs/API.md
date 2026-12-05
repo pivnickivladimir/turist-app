@@ -44,6 +44,8 @@ napravljeni. Endpointi označeni sa 🆕 (`PUT /api/ja/ponudjac`) su dogovoreni,
 | GET | `/api/auth/ja` 🔒 | `Korisnik` | provera prijave pri otvaranju sajta |
 | PUT | `/api/auth/ja` 🔒 | `Korisnik` | izmena profila (ime, prezime, telefon) |
 | PUT | `/api/auth/ja/lozinka` 🔒 | — (204) | promena lozinke |
+| GET | `/api/ja/omiljene` 🔒 | `UslugaKratko[]` | Moj nalog → Omiljene, srca na karticama |
+| PUT, DELETE | `/api/ja/omiljene/{slug}` 🔒 | — (204) | srce: dodaj u omiljene, ukloni |
 | GET | `/api/ugovor-ponudjaca` | `Ugovor` | tekst ugovora u formi „Postani davalac usluga“ |
 | GET, POST | `/api/ja/zahtev-ponudjaca` 🔒 | `ZahtevPonudjaca` | „Postani davalac usluga“: slanje zahteva i njegov status |
 | GET | `/api/admin/zahtevi` 🔒👑 | `ZahtevPonudjacaKratko[]` | admin: lista zahteva |
@@ -579,11 +581,23 @@ Usluge koje su postojale pre ovog pravila (demo podaci) su odobrene.
 
 ---
 
+## Omiljene 🔒
+
+Svaki prijavljen korisnik može da prati (sačuva) uslugu: srce na kartici i na stranici usluge.
+
+- `GET /api/ja/omiljene`: `UslugaKratko[]` (isti oblik kao `GET /api/usluge`), poslednje dodata prva.
+  Vraća samo usluge koje su sada javne; ako usluga privremeno nije javna, zapis ostaje i vraća se kad ponovo bude.
+- `PUT /api/ja/omiljene/{slug}`: dodaje uslugu, **204**. Ponovno dodavanje ne menja ništa (opet 204).
+  Usluga koja ne postoji ili nije javna: **404**.
+- `DELETE /api/ja/omiljene/{slug}`: uklanja, **204** (i kad nije bila u omiljenima). Nepostojeća usluga: **404**.
+- Kad se usluga ili nalog obriše, brišu se i njihove omiljene.
+
+Frontend posle prijave jednom učita listu i iz nje zna koja su srca puna.
+
 ## Šta još nije u ugovoru (dogovaramo kasnije)
 
 - Rezervacije (dogovor tima: turista šalje zahtev, ponuđač prihvata ili odbija, **plaća se karticom preko
   platforme**, ne na licu mesta; treba izabrati platni servis). Na frontendu je sada dugme „uskoro“.
-- Omiljene usluge (turista prati oglas).
 - Plaćena promocija usluga (dogovor tima, cene ispod).
 - Polja naloga: ime, prezime, telefon (stranica `/nalog`).
 - Pisanje recenzija.

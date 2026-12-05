@@ -38,12 +38,14 @@ src/
                           useUsluga(slug), usePonudjac(slug), useGrad(slug), useKategorija(id)
                           -> { status: 'ucitavanje' | 'ok' | 'greska' | 'idle', podaci, greska }
     auth.js               registracija, prijava, ja, izmeniProfil (PUT /api/auth/ja), promeniLozinku, punoIme(korisnik)
+    omiljene.js           omiljene (/api/ja/omiljene): lista, dodaj, ukloni
     usluge.js             moje usluge (/api/ja/usluge) i admin odobravanje (/api/admin/usluge), NAZIV_STATUSA_USLUGE
     zahtevPonudjaca.js    zahtev za davaoca usluga (multipart FormData) i admin: lista, detalj, dokument (blob), odobri, odbij
     token.js              JWT u localStorage; klijent.js ga šalje kao Authorization: Bearer
   nalog/
     NalogContext.jsx      useNalog(): korisnik (uloge, ponudjac, zahtevPonudjaca), status, jePonudjac, jeAdmin, prijavi, registruj, odjavi, osvezi, izmeniProfil
     NalogMeni.jsx         desno u zaglavlju: "Prijava" ili avatar + meni (uloge, javni profil ili "Postani davalac usluga", admin zahtevi, odjava)
+    OmiljeneContext.jsx   useOmiljene(): jeOmiljena(slug), prebaci(slug) (optimistično); učitava se posle prijave
     ZasticenaRuta.jsx     <ZasticenaRuta uloga="ADMIN">: gost ide na /prijava (state.od), bez uloge "Nemate pristup"
   pages/
     Prijava.jsx           "/prijava" i "/registracija" (prop registracija); posle prijave vraća na location.state.od
@@ -52,6 +54,7 @@ src/
     Usluga.jsx            "/usluga/:slug": galerija, ponuđač, opis, uključeno, recenzije, KutijaCene
     Ponudjac.jsx          "/ponudjac/:slug": profil ponuđača i njegove usluge
     Nalog.jsx             "/nalog" (Moj nalog): okvir (zaglavlje, tabovi kao NavLink, <Outlet/>) i NalogProfil; nov tab = TABOVI + ugnežđena ruta u App.jsx
+    Omiljene.jsx          "/nalog/omiljene" (tab): kartice omiljenih usluga
     MojeUsluge.jsx        "/nalog/usluge" (tab, samo ponuđač): lista sa statusom, izmena, brisanje
     FormaUsluge.jsx       "/nalog/usluge/nova" i "/nalog/usluge/:slug": forma usluge (pasusi, stepeni cena sa proverom preklapanja)
     AdminUsluge.jsx       "/admin/usluge" i "/admin/usluge/:slug": usluge na odobrenju, odobri/odbij
@@ -61,7 +64,8 @@ src/
     MapaSrbije.jsx        Leaflet mapa, HTML (divIcon) markeri, Kamera (flyTo sa pomerajem zbog panela)
     Pretraga.jsx          pretraga gradova (normalizacija dijakritika)
     OpisGrada.jsx         opis sa Wikipedije
-    KarticaUsluge.jsx     kartica za pregled (props: prikaziGrad, animacija)
+    KarticaUsluge.jsx     kartica za pregled (props: prikaziGrad, animacija); omotač .kartica-omot drži Link i srce (dugme ne sme u <a>)
+    SrceOmiljeno.jsx      srce „prati uslugu“ (varijanta: kartica | detalj); gost ide na prijavu
     SveUsluge.jsx         sekcija svih usluga na početnoj (3/2/1 kolona)
     Otkrij.jsx            animacija pojavljivanja pri skrolovanju (IntersectionObserver)
     Polje.jsx             polje forme sa oznakom i greškom (ApiGreska.polja = fieldErrors); kao="textarea" ili "select"

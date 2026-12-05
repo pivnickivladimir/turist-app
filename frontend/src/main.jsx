@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css'
 import './index.css'
 import App from './App.jsx'
 import { NalogProvider } from './nalog/NalogContext.jsx'
+import { OmiljeneProvider } from './nalog/OmiljeneContext.jsx'
 import { ValutaProvider } from './valuta/ValutaContext.jsx'
 
 createRoot(document.getElementById('root')).render(
@@ -13,7 +14,9 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <ValutaProvider>
         <NalogProvider>
-          <App />
+          <OmiljeneProvider>
+            <App />
+          </OmiljeneProvider>
         </NalogProvider>
       </ValutaProvider>
     </BrowserRouter>

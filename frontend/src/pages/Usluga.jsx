@@ -5,6 +5,7 @@ import Galerija from '../components/Galerija'
 import KutijaCene from '../components/KutijaCene'
 import Ocena from '../components/Ocena'
 import Recenzije from '../components/Recenzije'
+import SrceOmiljeno from '../components/SrceOmiljeno'
 import { StanjeStranice } from '../components/Stanje'
 import { formatTrajanje } from '../utils/usluge'
 
@@ -30,7 +31,10 @@ export default function Usluga() {
         <span className="tiho">{kategorija?.naziv}</span>
       </nav>
 
-      <h1 className="naslov-usluge">{usluga.naziv}</h1>
+      <div className="naslov-usluge-red">
+        <h1 className="naslov-usluge">{usluga.naziv}</h1>
+        <SrceOmiljeno slug={usluga.slug} naziv={usluga.naziv} varijanta="detalj" />
+      </div>
       <div className="meta-red">
         <Ocena {...usluga.ocena} />
         {kategorija && <span>· {kategorija.ikona} {kategorija.jednina}</span>}

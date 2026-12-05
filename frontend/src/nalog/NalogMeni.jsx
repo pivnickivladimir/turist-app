@@ -43,6 +43,9 @@ export default function NalogMeni() {
           <Link role="menuitem" to="/nalog" onClick={zatvori}>
             Moj nalog
           </Link>
+          <Link role="menuitem" to="/nalog/omiljene" onClick={zatvori}>
+            Omiljene
+          </Link>
           {jePonudjac ? (
             <>
               <Link role="menuitem" to="/nalog/usluge" onClick={zatvori}>
