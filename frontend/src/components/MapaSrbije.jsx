@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import L from 'leaflet'
 import { MapContainer, TileLayer, Marker, ZoomControl, useMap } from 'react-leaflet'
-import { gradovi } from '../data/gradovi'
 
 const SRBIJA = [[42.25, 18.85], [46.19, 23.0]]
 const MAX_GRANICE = [[39.5, 13.5], [48.5, 28.5]]
@@ -60,7 +59,7 @@ function Kamera({ izabran }) {
   return null
 }
 
-export default function MapaSrbije({ izabran, onIzbor }) {
+export default function MapaSrbije({ gradovi, izabran, onIzbor }) {
   return (
     <MapContainer
       bounds={SRBIJA}

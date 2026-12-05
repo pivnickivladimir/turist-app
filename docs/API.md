@@ -1,9 +1,8 @@
 # API ugovor: frontend ↔ backend
 
 Ovaj dokument opisuje **endpointe koje frontend očekuje od backenda** i tačan oblik JSON odgovora.
-Frontend trenutno radi sa demo podacima iz `frontend/src/data/` (`gradovi.js`, `usluge.js`, `slike.js`).
-Ti fajlovi su živi primer svakog polja opisanog ovde. Kad backend završi neki endpoint, frontend prelazi
-na njega bez menjanja stranica: menja se samo funkcija u `frontend/src/api/`.
+Svi endpointi iz ovog dokumenta su napravljeni i frontend ih koristi preko `frontend/src/api/`.
+Živi primer svakog polja su demo podaci u `backend/src/main/resources/seed/demo-podaci.json`.
 
 > Ako backend tim želi drugačiji oblik nekog odgovora, izmenite ovaj dokument u istom pull requestu,
 > da bi frontend znao šta da prilagodi. Ovaj fajl je jedini dogovor između dva dela aplikacije.
@@ -71,7 +70,7 @@ Paginacija nije potrebna dok usluga ima malo; kad zatreba, dogovorićemo je ovde
 | `wiki` | string | **tačan naslov članka na sr.wikipedia.org, ćirilicom**. Frontend sam povlači opis grada sa Wikipedije, pa backend ne čuva opis. |
 | `lat`, `lng` | number | koordinate centra grada, za marker na mapi |
 
-Spisak svih 24 grada sa koordinatama je u `frontend/src/data/gradovi.js` i može se direktno preneti u seed baze.
+Spisak svih 24 grada sa koordinatama je u `backend/src/main/resources/seed/demo-podaci.json`.
 
 ## Kategorija
 
