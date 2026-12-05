@@ -40,6 +40,7 @@ export default function Prijava({ registracija = false }) {
       <form className="kartica-forme uplivavanje" onSubmit={posalji} noValidate key={registracija ? 'r' : 'p'}>
         <span className="nadnaslov">{registracija ? 'Novi nalog' : 'Dobro došli nazad'}</span>
         <h1>{registracija ? 'Registracija' : 'Prijava'}</h1>
+        {registracija && <p className="slogan">Dođeš kao gost, odeš kao prijatelj!</p>}
         <p className="tiho">
           {registracija
             ? 'Napravite nalog za razgledanje i rezervacije. Kasnije možete i sami da ponudite svoje usluge.'

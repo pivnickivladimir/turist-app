@@ -1075,3 +1075,9 @@ a.tab { text-decoration: none; color: inherit; }
 .red-promocije-glavno a { color: inherit; }
 .red-promocije-desno { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; justify-content: flex-end; }
 .red-promocije-desno .dugme { padding: 0.5rem 0.95rem; font-size: 0.9rem; border: 0; cursor: pointer; }
+
+/* Slogan Kapije (registracija) */
+.kartica-forme > .slogan {
+  margin: -0.2rem 0 0.4rem; font-size: 1.08rem; font-weight: 600; font-style: italic;
+  color: var(--crvena); letter-spacing: -0.01em;
+}
