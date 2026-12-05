@@ -1,6 +1,6 @@
 # turist-app
 
-Platforma koja povezuje turiste sa lokalnim turističkim vodičima i domaćinima u Srbiji. Timski projekat u repou `pivnickivladimir/turist-app`.
+**Kapija**: platforma koja povezuje turiste sa lokalnim turističkim vodičima i domaćinima u Srbiji. Timski projekat u repou `pivnickivladimir/turist-app`.
 
 **Način rada:** frontend i backend se sada rade **zajedno, u istom chatu** (nema više podele „frontend tim / backend tim“). Jedna celina (npr. prijava) se radi kroz oba dela odjednom: backend endpoint, `docs/API.md` i frontend u istoj grani i istom PR-u. Kad je chat predugačak, pređi u novi; ovaj fajl je mesto gde se upisuje stanje da novi chat zna gde smo stali.
 
@@ -113,4 +113,5 @@ Bez pokrenutog backenda frontend prikazuje poruku „Server trenutno ne odgovara
 - Ponuđač sada može da obriše uslugu i kad ima plaćene rezervacije (rezervacija ostaje, bez linka na uslugu). Razmotriti zabranu ili otkazivanje uz povraćaj.
 - **Fotografije usluga**: otpremanje je posebna celina (može da iskoristi način kao `SkladisteDokumenata`, ali u javnom folderu).
 - Tekst ugovora (`resources/ugovor/ugovor-ponudjaca-1.txt`) je nacrt; izmena = nov fajl sa novom verzijom.
+- Naziv je **Kapija** (logo: `frontend/public/logo-kapija.svg`, original PNG pored, isto i favicon). Tekst ugovora (`ugovor-ponudjaca-1.txt`) još pominje „Turistički vodič Srbije“: promena = nova verzija ugovora.
 - Tekstovi na frontendu još pominju „domaćine“ (`SveUsluge`, `Pocetna`, `Usluge.jsx`); srediti uz sledeću izmenu tih stranica.

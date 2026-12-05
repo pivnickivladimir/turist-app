@@ -34,8 +34,8 @@ export default function App() {
       <NaVrh />
       <header className="zaglavlje">
         <Link to="/" className="logo">
-          <span className="logo-znak" aria-hidden="true" />
-          Turistički vodič Srbije
+          <img className="logo-znak" src="/logo-kapija.svg" alt="" aria-hidden="true" />
+          Kapija
         </Link>
         <div className="zaglavlje-desno">
           <BiracValute />

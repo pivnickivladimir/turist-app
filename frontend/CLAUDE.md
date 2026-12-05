@@ -1,4 +1,4 @@
-# Turistički vodič Srbije
+# Kapija (turistički vodič Srbije)
 
 Platforma koja povezuje turiste sa lokalnim turističkim vodičima i domaćinima u Srbiji. Timski projekat u repou `pivnickivladimir/turist-app`: `frontend/` (ovaj deo, React) i `backend/` (Spring Boot + MySQL). Oba dela se sada rade zajedno u istom chatu; zajednička pravila, stanje projekta i struktura backenda su u `../CLAUDE.md`.
 
@@ -28,7 +28,7 @@ React 19, Vite 8, React Router 7, Leaflet + react-leaflet, font `@fontsource-var
 
 ```
 src/
-  App.jsx                 rute, zaglavlje (logo + birač valute), podnožje (atribucije)
+  App.jsx                 rute, zaglavlje (logo Kapija `public/logo-kapija.svg` + birač valute), podnožje (atribucije)
   main.jsx                BrowserRouter + ValutaProvider
   index.css               SVI stilovi; CSS promenljive u :root (--plava, --crvena, --pozadina, --ease...)
   api/
