@@ -16,9 +16,12 @@ export class ApiGreska extends Error {
 }
 
 // Osnovni zahtev: dodaje JWT token (ako postoji) i pretvara greške u ApiGreska.
-export async function zahtev(putanja, { metod = 'GET', telo } = {}) {
-  const zaglavlja = { Accept: 'application/json' }
-  if (telo !== undefined) zaglavlja['Content-Type'] = 'application/json'
+// telo: objekat (šalje se kao JSON) ili FormData (otpremanje fajlova; Content-Type postavlja pretraživač).
+// kao: 'json' (podrazumevano) ili 'blob' (fajl, npr. dokument za admina).
+export async function zahtev(putanja, { metod = 'GET', telo, kao = 'json' } = {}) {
+  const forma = telo instanceof FormData
+  const zaglavlja = { Accept: kao === 'blob' ? '*/*' : 'application/json' }
+  if (telo !== undefined && !forma) zaglavlja['Content-Type'] = 'application/json'
   const token = procitajToken()
   if (token) zaglavlja.Authorization = `Bearer ${token}`
 
@@ -27,7 +30,7 @@ export async function zahtev(putanja, { metod = 'GET', telo } = {}) {
     r = await fetch(OSNOVA + putanja, {
       method: metod,
       headers: zaglavlja,
-      body: telo === undefined ? undefined : JSON.stringify(telo),
+      body: telo === undefined || forma ? telo : JSON.stringify(telo),
     })
   } catch {
     throw new ApiGreska(0, 'Server nije dostupan. Proverite internet vezu ili pokušajte ponovo kasnije.')
@@ -39,7 +42,8 @@ export async function zahtev(putanja, { metod = 'GET', telo } = {}) {
     const greska = await r.json().catch(() => null)
     throw new ApiGreska(r.status, greska?.message ?? `Greška ${r.status}`, greska?.fieldErrors ?? {})
   }
-  return r.status === 204 ? null : r.json()
+  if (r.status === 204) return null
+  return kao === 'blob' ? r.blob() : r.json()
 }
 
 // Keš u memoriji za javne GET zahteve: podaci se ne menjaju dok korisnik razgleda,
@@ -50,7 +54,14 @@ const uToku = new Map()
 export const izKesa = (putanja) => podaci.get(putanja)
 
 // Posle izmene (npr. nova usluga) keš treba isprazniti da bi se videli novi podaci.
-export const ocistiKes = () => podaci.clear()
+// prefiksi: brišu se samo putanje koje tako počinju (npr. ['/ponudjaci', '/usluge']); bez njih ceo keš.
+// Brisati samo ono što se promenilo: komponente koje su već prikazane ne učitavaju ponovo obrisane podatke.
+export function ocistiKes(prefiksi) {
+  if (!prefiksi) return podaci.clear()
+  for (const putanja of [...podaci.keys()]) {
+    if (prefiksi.some((p) => putanja.startsWith(p))) podaci.delete(putanja)
+  }
+}
 
 export function preuzmi(putanja) {
   if (podaci.has(putanja)) return Promise.resolve(podaci.get(putanja))

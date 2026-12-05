@@ -1,4 +1,4 @@
-// Ko je prijavljen. Svako je turista; ponuđač je korisnik koji ima profil ponuđača (korisnik.ponudjac = slug).
+// Ko je prijavljen. Uloge su skup (korisnik.uloge): svako je TURISTA, PONUDJAC posle odobrenog zahteva, i ADMIN.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import * as auth from '../api/auth'
 import { procitajToken, sacuvajToken } from '../api/token'
@@ -47,10 +47,28 @@ export function NalogProvider({ children }) {
     setStatus('gost')
   }, [])
 
-  const vrednost = useMemo(
-    () => ({ korisnik, status, jePonudjac: Boolean(korisnik?.ponudjac), prijavi, registruj, odjavi }),
-    [korisnik, status, prijavi, registruj, odjavi],
-  )
+  // Ponovo učitava korisnika (npr. posle slanja zahteva ponuđača, da meni pokaže novi status).
+  const osvezi = useCallback(() => auth.ja().then(setKorisnik), [])
+  // Izmena profila: backend vraća ažuriranog korisnika.
+  const izmeniProfil = useCallback((podaci) => auth.izmeniProfil(podaci).then((k) => {
+    setKorisnik(k)
+    return k
+  }), [])
+
+  const vrednost = useMemo(() => {
+    const uloge = korisnik?.uloge ?? []
+    return {
+      korisnik,
+      status,
+      jePonudjac: uloge.includes('PONUDJAC'),
+      jeAdmin: uloge.includes('ADMIN'),
+      prijavi,
+      registruj,
+      odjavi,
+      osvezi,
+      izmeniProfil,
+    }
+  }, [korisnik, status, prijavi, registruj, odjavi, osvezi, izmeniProfil])
   return <NalogContext.Provider value={vrednost}>{children}</NalogContext.Provider>
 }
 

@@ -8,6 +8,6 @@ public enum JedinicaCene {
 	OSOBA,
 	/** Iznos vazi za celu grupu. */
 	GRUPA,
-	/** Iznos vazi za jednu noc smestaja. */
+	/** Iznos vazi za jednu noc (visednevne ture). */
 	NOC
 }

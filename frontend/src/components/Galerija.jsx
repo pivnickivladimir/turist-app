@@ -1,8 +1,19 @@
 import { useState } from 'react'
 import Lightbox from './Lightbox'
+import ZamenskaSlika from './ZamenskaSlika'
 
-export default function Galerija({ slike, naziv }) {
+// kategorija: objekat iz /api/kategorije (za zamensku sliku kad usluga nema fotografija).
+export default function Galerija({ slike, naziv, kategorija }) {
   const [otvorena, setOtvorena] = useState(null)
+
+  if (slike.length === 0) {
+    return (
+      <div className="galerija galerija-1 galerija-prazna">
+        <ZamenskaSlika kategorija={kategorija} tekst={naziv} />
+      </div>
+    )
+  }
+
   const [glavna, ...ostale] = slike
 
   return (

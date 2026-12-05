@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Otpremljeni dokumenti zahteva ponudjaca (licni podaci, nikad u git) ###
+podaci/

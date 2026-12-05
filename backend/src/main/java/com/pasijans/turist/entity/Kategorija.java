@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Kategorija usluge (vodic, smestaj, iskustvo...). Tabela, a ne enum, jer kategorije jos nisu konacne.
+ * Kategorija usluge: priroda, znamenitosti, sport-rekreacija (dogovor tima). Tabela, a ne enum, da se lako dodaje nova.
  */
 @Getter
 @Setter
@@ -17,15 +17,15 @@ import lombok.Setter;
 @Table(name = "kategorija")
 public class Kategorija extends BaseEntity {
 
-	/** Npr. "vodic". */
+	/** Npr. "priroda". */
 	@Column(nullable = false, unique = true, length = 60)
 	private String slug;
 
-	/** Mnozina za filtere, npr. "Turisticki vodici". */
+	/** Naziv za filtere, npr. "Sport i rekreacija". */
 	@Column(nullable = false, length = 100)
 	private String naziv;
 
-	/** Jednina za oznaku na kartici, npr. "Tura sa vodicem". */
+	/** Jednina za oznaku na kartici, npr. "Znamenitost". */
 	@Column(nullable = false, length = 100)
 	private String jednina;
 

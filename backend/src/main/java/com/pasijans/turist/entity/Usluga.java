@@ -1,5 +1,6 @@
 package com.pasijans.turist.entity;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +10,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -16,13 +19,16 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+import com.pasijans.turist.entity.enums.StatusUsluge;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Ponuda ponudjaca: tura, smestaj ili iskustvo (frontend: USLUGE).
+ * Ponuda ponudjaca (tura, aktivnost, iskustvo) u kategoriji priroda, znamenitosti ili sport i rekreacija.
  * Prosecna ocena i pocetna cena se ne cuvaju, vec se racunaju.
+ * Javno se vide samo aktivne i odobrene usluge ({@link StatusUsluge#ODOBRENA}).
  */
 @Getter
 @Setter
@@ -74,6 +80,21 @@ public class Usluga extends BaseEntity {
 	/** Neaktivne usluge se ne prikazuju u pretrazi. */
 	@Column(nullable = false)
 	private boolean aktivna = true;
+
+	/**
+	 * Nova i izmenjena usluga ceka odobrenje admina. U bazi kolona sme biti null samo za usluge iz vremena pre
+	 * ovog polja; {@code PripremaUsluga} ih pri pokretanju postavlja na ODOBRENA.
+	 */
+	@Enumerated(EnumType.STRING)
+	@Column(length = 20)
+	private StatusUsluge status = StatusUsluge.NA_CEKANJU;
+
+	/** Razlog koji admin upise kad odbije uslugu; brise se pri sledecoj izmeni. */
+	@Column(length = 500)
+	private String razlogOdbijanja;
+
+	/** Kad je admin poslednji put odlucio (odobrio ili odbio). */
+	private Instant odluceno;
 
 	@OneToMany(mappedBy = "usluga", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("minLjudi ASC")

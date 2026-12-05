@@ -1,0 +1,21 @@
+Ugovor o pružanju usluga preko platforme Turistički vodič Srbije
+
+1. Ovaj ugovor zaključuju platforma Turistički vodič Srbije (u daljem tekstu: platforma) i korisnik koji podnosi zahtev da postane davalac usluga (u daljem tekstu: davalac usluga).
+
+2. Davalac usluga izjavljuje da su svi podaci i dokumenti koje je priložio uz zahtev tačni, potpuni i da pripadaju njemu, odnosno pravnom licu koje zastupa.
+
+3. Davalac usluga garantuje da usluge koje objavljuje na platformi stvarno postoje, da ih pruža sam ili preko svog pravnog lica, i da opis, cena, trajanje i uslovi svake usluge odgovaraju stvarnosti.
+
+4. Davalac usluga se obavezuje da neće objavljivati lažne ili obmanjujuće usluge, naplaćivati usluge koje ne pruži, niti na bilo koji drugi način dovoditi korisnike platforme u zabludu.
+
+5. Ako davalac usluga postupi suprotno tačkama 2, 3 ili 4, snosi punu krivičnu, prekršajnu i materijalnu odgovornost prema korisnicima i prema platformi, u skladu sa zakonima Republike Srbije.
+
+6. U slučaju sumnje na prevaru, platforma može bez prethodne najave da sakrije ili ukloni profil i usluge davaoca usluga i da podatke o njemu dostavi nadležnim organima.
+
+7. Davalac usluga je sam odgovoran za poreske obaveze, dozvole, licence i druge uslove koje propisi traže za usluge koje pruža (na primer licenca turističkog vodiča ili kategorizacija smeštaja).
+
+8. Dokumenti priloženi uz zahtev (lična karta, uverenje o nekažnjavanju, izvod iz registra privrednih subjekata) koriste se samo za proveru davaoca usluga i brišu se čim administrator platforme odobri ili odbije zahtev. Trajno se čuva samo zapis o prihvatanju ovog ugovora.
+
+9. Davalac usluga prihvata ovaj ugovor elektronski, označavanjem polja „Pročitao sam i prihvatam ugovor“. Platforma čuva verziju ugovora, vreme prihvatanja, IP adresu i nalog sa kog je ugovor prihvaćen.
+
+10. Na ovaj ugovor primenjuju se propisi Republike Srbije. Za sporove je nadležan stvarno nadležni sud u Republici Srbiji.

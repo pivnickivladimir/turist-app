@@ -1,8 +1,19 @@
 import { useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import NalogMeni from './nalog/NalogMeni'
+import ZasticenaRuta from './nalog/ZasticenaRuta'
+import { AdminUsluga, AdminUsluge } from './pages/AdminUsluge'
+import { AdminZahtev, AdminZahtevi } from './pages/AdminZahtevi'
+import FormaUsluge from './pages/FormaUsluge'
+import MojeUsluge from './pages/MojeUsluge'
+import Omiljene from './pages/Omiljene'
+import Nalog, { NalogProfil } from './pages/Nalog'
 import Pocetna from './pages/Pocetna'
+import PostaniPonudjac from './pages/PostaniPonudjac'
+import PromocijaUsluge from './pages/PromocijaUsluge'
+import AdminPromocije from './pages/AdminPromocije'
 import Prijava from './pages/Prijava'
+import { MojeRezervacije, RezervacijeGostiju } from './pages/Rezervacije'
 import Ponudjac from './pages/Ponudjac'
 import Usluga from './pages/Usluga'
 import Usluge from './pages/Usluge'
@@ -23,8 +34,8 @@ export default function App() {
       <NaVrh />
       <header className="zaglavlje">
         <Link to="/" className="logo">
-          <span className="logo-znak" aria-hidden="true" />
-          Turistički vodič Srbije
+          <img className="logo-znak" src="/logo-kapija.svg" alt="" aria-hidden="true" />
+          <span className="logo-naziv">Kapija</span>
         </Link>
         <div className="zaglavlje-desno">
           <BiracValute />
@@ -39,6 +50,22 @@ export default function App() {
         <Route path="/ponudjac/:slug" element={<Ponudjac />} />
         <Route path="/prijava" element={<Prijava />} />
         <Route path="/registracija" element={<Prijava registracija />} />
+        <Route path="/nalog" element={<ZasticenaRuta><Nalog /></ZasticenaRuta>}>
+          <Route index element={<NalogProfil />} />
+          <Route path="omiljene" element={<Omiljene />} />
+          <Route path="rezervacije" element={<MojeRezervacije />} />
+          <Route path="rezervacije-gostiju" element={<ZasticenaRuta uloga="PONUDJAC"><RezervacijeGostiju /></ZasticenaRuta>} />
+          <Route path="usluge" element={<ZasticenaRuta uloga="PONUDJAC"><MojeUsluge /></ZasticenaRuta>} />
+          <Route path="usluge/nova" element={<ZasticenaRuta uloga="PONUDJAC"><FormaUsluge /></ZasticenaRuta>} />
+          <Route path="usluge/:slug" element={<ZasticenaRuta uloga="PONUDJAC"><FormaUsluge /></ZasticenaRuta>} />
+          <Route path="usluge/:slug/promocija" element={<ZasticenaRuta uloga="PONUDJAC"><PromocijaUsluge /></ZasticenaRuta>} />
+        </Route>
+        <Route path="/postani-ponudjac" element={<ZasticenaRuta><PostaniPonudjac /></ZasticenaRuta>} />
+        <Route path="/admin/zahtevi" element={<ZasticenaRuta uloga="ADMIN"><AdminZahtevi /></ZasticenaRuta>} />
+        <Route path="/admin/usluge" element={<ZasticenaRuta uloga="ADMIN"><AdminUsluge /></ZasticenaRuta>} />
+        <Route path="/admin/usluge/:slug" element={<ZasticenaRuta uloga="ADMIN"><AdminUsluga /></ZasticenaRuta>} />
+        <Route path="/admin/promocije" element={<ZasticenaRuta uloga="ADMIN"><AdminPromocije /></ZasticenaRuta>} />
+        <Route path="/admin/zahtevi/:id" element={<ZasticenaRuta uloga="ADMIN"><AdminZahtev /></ZasticenaRuta>} />
         <Route path="*" element={<main className="sadrzaj stranica"><p className="tiho">Stranica ne postoji.</p></main>} />
       </Routes>
       <footer className="podnozje">

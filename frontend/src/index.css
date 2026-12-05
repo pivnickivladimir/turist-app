@@ -37,8 +37,8 @@ button { font: inherit; }
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.55rem 1rem 0.55rem 0.7rem;
+  gap: 0;
+  padding: 0.55rem;
   border-radius: 999px;
   background: var(--staklo);
   backdrop-filter: blur(14px) saturate(1.4);
@@ -49,9 +49,19 @@ button { font: inherit; }
   font-size: 0.98rem;
   text-decoration: none;
 }
-.logo-znak {
-  width: 22px; height: 22px; border-radius: 50%;
-  background: conic-gradient(from 200deg, var(--crvena), var(--plava), var(--crvena));
+/* Logo Kapija (public/logo-kapija.svg; original PNG: public/logo-kapija.png) */
+.logo-znak { height: 30px; width: auto; display: block; flex: none; }
+/* Dok miš nije na logou vidi se samo znak; na hover (i fokus tastaturom) pill se širi i pojavljuje se naziv.
+   Naziv ostaje u DOM-u, pa ga čitači ekrana uvek pročitaju kao tekst linka. */
+.logo { transition: gap 0.45s var(--ease), padding 0.45s var(--ease); }
+.logo-naziv {
+  max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+  transition: max-width 0.45s var(--ease), opacity 0.3s var(--ease);
+}
+.logo:hover, .logo:focus-visible { gap: 0.6rem; padding-right: 1rem; }
+.logo:hover .logo-naziv, .logo:focus-visible .logo-naziv { max-width: 10rem; opacity: 1; transition-delay: 0s, 0.08s; }
+@media (prefers-reduced-motion: reduce) {
+  .logo, .logo-naziv { transition: none; }
 }
 
 /* ---------- Scena: mapa preko cele širine ---------- */
@@ -400,7 +410,10 @@ a.cip { color: inherit; text-decoration: none; }
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -14px rgba(16, 24, 40, 0.25);
   transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
-.kartica-usluge:hover { transform: translateY(-4px); box-shadow: var(--senka); }
+.kartica-omot { position: relative; display: flex; flex-direction: column; transition: transform 0.35s var(--ease); }
+.kartica-omot > .kartica-usluge { flex: 1; }
+.kartica-omot:hover { transform: translateY(-4px); }
+.kartica-omot:hover > .kartica-usluge { box-shadow: var(--senka); }
 .kartica-usluge-slika { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #e9e6e1; }
 .kartica-usluge-slika img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
 .kartica-usluge:hover .kartica-usluge-slika img { transform: scale(1.05); }
@@ -645,7 +658,7 @@ a.cip { color: inherit; text-decoration: none; }
   will-change: opacity, transform;
 }
 .otkrij.vidljivo { opacity: 1; transform: none; will-change: auto; }
-.otkrij > .kartica-usluge { height: 100%; }
+.otkrij > .kartica-omot { height: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   .otkrij { opacity: 1; transform: none; }
@@ -732,7 +745,339 @@ button.nalog-dugme { padding: 0.3rem 0.9rem 0.3rem 0.3rem; }
 .kartica-forme .dugme:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .forma-prelaz { text-align: center; }
 .forma-prelaz a { color: var(--plava); font-weight: 600; }
-.forma-demo {
-  margin: 0; padding: 0.6rem 0.8rem; border-radius: 10px;
-  background: rgba(12, 64, 118, 0.06); color: var(--tiho); font-size: 0.82rem;
+
+/* Zahtev za davaoca usluga (forma) */
+.kartica-forme.siroka { max-width: 640px; }
+.grupa-forme { display: grid; gap: 0.9rem; margin: 0; padding: 1.1rem 1.2rem 1.25rem; border: 1px solid var(--linija); border-radius: 16px; }
+.grupa-forme legend { padding: 0 0.4rem; font-weight: 700; }
+.grupa-forme > p { margin: 0; }
+.polje textarea { resize: vertical; }
+.polje input[type="file"] { padding: 0.55rem; background: var(--pozadina); cursor: pointer; }
+.polje.ima-gresku textarea, .polje.ima-gresku select { border-color: var(--crvena); }
+.dva-polja { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.izbor { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.izbor label {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 1rem; border: 1px solid var(--linija); border-radius: 999px; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.izbor label.izabrano { border-color: var(--plava); background: rgba(12, 64, 118, 0.06); font-weight: 600; }
+.ugovor-tekst {
+  max-height: 240px; overflow-y: auto;
+  padding: 1rem 1.1rem; border-radius: 12px; background: var(--pozadina);
+  font-size: 0.9rem; line-height: 1.55;
+}
+.ugovor-tekst p { margin: 0.6rem 0 0; }
+.potvrda { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.93rem; cursor: pointer; }
+.potvrda input { margin-top: 0.2rem; width: 1.05rem; height: 1.05rem; flex: none; }
+.potvrda.ima-gresku { color: var(--crvena); }
+.obavestenje { display: grid; gap: 0.25rem; padding: 0.8rem 1rem; border-radius: 12px; }
+.obavestenje-greska { background: rgba(198, 54, 60, 0.08); color: var(--crvena); }
+@media (max-width: 560px) { .dva-polja { grid-template-columns: 1fr; } }
+
+/* Administracija: zahtevi ponuđača */
+.admin h1 { margin: 0.3rem 0 1.2rem; }
+.admin-filteri { margin-bottom: 1.25rem; }
+.admin-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.admin-red {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 1rem 1.2rem; border-radius: 16px; background: #fff;
+  color: inherit; text-decoration: none;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.admin-red:hover { box-shadow: var(--senka); transform: translateY(-1px); }
+.admin-red-glavno, .admin-red-desno { display: grid; gap: 0.2rem; }
+.admin-red-desno { justify-items: end; }
+.oznaka-statusa { padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.status-na_cekanju { background: rgba(183, 121, 31, 0.14); color: #8a5a12; }
+.status-odobren { background: rgba(47, 111, 62, 0.14); color: #2f6f3e; }
+.status-odbijen { background: rgba(198, 54, 60, 0.12); color: var(--crvena); }
+.admin-naslov { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+.admin-naslov h1 { margin: 0.6rem 0; }
+.admin-mreza { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 0.5rem; }
+.admin-kartica { padding: 1.3rem 1.4rem; border-radius: 18px; background: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06); }
+.admin-kartica h2 { margin: 0 0 0.9rem; font-size: 1.1rem; }
+.podaci { display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1rem; margin: 0; font-size: 0.93rem; }
+.podaci dt { color: var(--tiho); }
+.podaci dd { margin: 0; overflow-wrap: anywhere; }
+.opis-zahteva { white-space: pre-line; }
+.dokumenti { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.dokumenti li { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; }
+.dokumenti li > span:first-child { display: grid; gap: 0.15rem; min-width: 0; overflow-wrap: anywhere; }
+.dokument-akcija { display: grid; justify-items: end; gap: 0.2rem; }
+.admin-odluka { display: grid; gap: 0.9rem; margin-top: 1rem; max-width: 640px; }
+.admin-odluka h2, .admin-odluka p { margin: 0; }
+.admin-odluka > .dugme { justify-self: start; border: 0; cursor: pointer; font-size: 1rem; }
+.odbijanje { display: grid; gap: 0.6rem; }
+.odbijanje .dugme { justify-self: start; cursor: pointer; font-size: 1rem; }
+.admin .dugme:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+/* ---------- Zamenska slika (usluga bez fotografija) ---------- */
+.zamenska-slika {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: rgba(16, 24, 40, 0.55);
+  transition: transform 0.8s var(--ease);
+}
+.zamenska-slika-ikona { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1; filter: saturate(0.85); }
+.zamenska-slika-tekst { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.01em; }
+.kartica-usluge:hover .zamenska-slika { transform: scale(1.05); }
+.galerija-prazna { grid-template-rows: 1fr; height: min(40vh, 320px); }
+.galerija-prazna .zamenska-slika-ikona { font-size: clamp(3rem, 8vw, 5.5rem); }
+@media (prefers-reduced-motion: reduce) {
+  .kartica-usluge:hover .zamenska-slika { transform: none; }
+}
+
+/* ---------- Moj nalog (/nalog) ---------- */
+.polja-red { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.9rem; }
+.nalog-stranica { padding-bottom: 4rem; }
+.nalog-glava { display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem; margin-bottom: 1.4rem; }
+.nalog-glava h1 { margin: 0.15rem 0 0.2rem; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
+.nalog-glava p { margin: 0 0 0.45rem; }
+.nalog-glava-akcije { margin-left: auto; }
+.nalog-tabovi { margin-bottom: 1.2rem; }
+.nalog-obavestenje {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: #fff6e0;
+  color: #7a5200;
+  font-weight: 500;
+}
+.nalog-mreza { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; align-items: start; }
+.nalog-forma { display: grid; gap: 0.95rem; }
+.nalog-forma h2 { margin-bottom: 0.1rem; }
+.nalog-forma-dno { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+.nalog-forma .dugme { border: 0; cursor: pointer; }
+.nalog-forma .dugme:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.polje input:disabled { background: var(--pozadina); color: var(--tiho); cursor: not-allowed; }
+.forma-uspeh { color: #1f7a3d; font-weight: 600; font-size: 0.92rem; }
+@media (max-width: 640px) {
+  .nalog-glava-akcije { margin-left: 0; width: 100%; }
+}
+
+/* ---------- Moje usluge i forma usluge (/nalog/usluge) ---------- */
+.status-odobrena { background: rgba(47, 111, 62, 0.14); color: #2f6f3e; }
+.status-odbijena { background: rgba(198, 54, 60, 0.12); color: var(--crvena); }
+.tab-uskoro { opacity: 0.45; cursor: default; }
+a.tab { text-decoration: none; color: inherit; }
+.moje-usluge-glava { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.moje-usluge-glava h2 { margin: 0.2rem 0; font-size: 1.4rem; }
+.moje-usluge-glava p { margin: 0; }
+.nalog-uspeh { margin: 0 0 1rem; padding: 0.7rem 1rem; border-radius: 12px; background: rgba(47, 111, 62, 0.1); color: #1f7a3d; font-weight: 600; }
+.prazno-usluge { display: grid; justify-items: start; gap: 0.6rem; padding: 1.6rem; border-radius: 18px; background: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06); }
+.prazno-usluge p { margin: 0; }
+.lista-mojih-usluga { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.red-usluge {
+  display: grid;
+  grid-template-columns: 132px 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+}
+.red-usluge-slika { width: 132px; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #e9e6e1; }
+.red-usluge-slika img { width: 100%; height: 100%; object-fit: cover; }
+.red-usluge-slika .zamenska-slika-tekst { display: none; }
+.red-usluge-slika .zamenska-slika-ikona { font-size: 2.2rem; }
+.red-usluge-telo { display: grid; gap: 0.3rem; min-width: 0; }
+.red-usluge-naslov { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.red-usluge-napomena { margin: 0.15rem 0 0; }
+.red-usluge-napomena.odbijena { color: var(--crvena); }
+.red-usluge-akcije { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
+.red-usluge-akcije .dugme, .forma-usluge .dugme { padding: 0.55rem 1rem; font-size: 0.92rem; border: 0; cursor: pointer; text-decoration: none; }
+.dugme-opasno { color: var(--crvena); }
+.dugme-opasno:hover { box-shadow: inset 0 0 0 1px var(--crvena); }
+.forma-usluge { display: grid; gap: 1rem; max-width: 860px; }
+.forma-usluge h3 { margin: 0; font-size: 1.1rem; }
+.forma-usluge .dugme:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.stepen-cene {
+  display: grid;
+  grid-template-columns: 0.8fr 0.8fr 1fr 1.1fr 1.4fr auto;
+  gap: 0.6rem;
+  align-items: start;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: var(--pozadina);
+}
+.ukloni-stepen {
+  margin-top: 1.75rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tiho);
+  cursor: pointer;
+}
+.ukloni-stepen:hover:not(:disabled) { color: var(--crvena); }
+.ukloni-stepen:disabled { opacity: 0.35; cursor: default; }
+.tabela-cena { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+.tabela-cena td { padding: 0.4rem 0.3rem; border-bottom: 1px solid var(--linija); }
+.razmak-gore { margin-top: 1.2rem !important; }
+.ukljuceno-lista { margin: 0; padding-left: 1.2rem; font-size: 0.93rem; }
+.admin-tekst { margin-top: 1rem; }
+.admin-tekst p { margin: 0 0 0.8rem; line-height: 1.6; }
+.admin-tekst h2 + p { margin-top: 0; }
+@media (max-width: 760px) {
+  .red-usluge { grid-template-columns: 96px 1fr; }
+  .red-usluge-slika { width: 96px; }
+  .red-usluge-akcije { grid-column: 1 / -1; justify-content: flex-start; }
+  .stepen-cene { grid-template-columns: 1fr 1fr; }
+  .ukloni-stepen { margin-top: 0; }
+}
+
+/* ---------- Omiljene (srce) ---------- */
+.srce {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  color: var(--tekst);
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease);
+}
+.srce svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; transition: fill 0.2s var(--ease), transform 0.25s var(--ease); }
+.srce.puno svg { fill: var(--crvena); stroke: var(--crvena); }
+.srce:active svg { transform: scale(0.85); }
+.srce.greska svg { stroke: var(--crvena); }
+.srce-kartica {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.15);
+}
+.srce-kartica:hover { transform: scale(1.08); }
+.srce-detalj {
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--linija);
+  font-weight: 600;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.srce-detalj:hover { box-shadow: inset 0 0 0 1px var(--crvena); }
+.naslov-usluge-red { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1rem; }
+.naslov-usluge-red .naslov-usluge { margin-bottom: 0.5rem; }
+.mreza-omiljenih { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
+@media (prefers-reduced-motion: reduce) {
+  .srce, .srce svg, .kartica-omot { transition: none; }
+}
+
+/* ---------- Rezervacije ---------- */
+.status-prihvacena { background: rgba(12, 64, 118, 0.1); color: var(--plava); }
+.status-placena { background: rgba(47, 111, 62, 0.14); color: #2f6f3e; }
+.status-otkazana { background: rgba(16, 24, 40, 0.07); color: #5b6270; }
+.forma-rezervacije { display: grid; gap: 0.7rem; margin-top: 1rem; }
+.forma-rezervacije .polje textarea { resize: vertical; }
+.kutija-cene-poruka.uspeh { background: rgba(47, 111, 62, 0.1); color: #1f5e31; }
+.kutija-cene-poruka a { font-weight: 600; }
+.red-rezervacije .red-usluge-naslov a { color: inherit; text-decoration: none; }
+.red-rezervacije .red-usluge-naslov a:hover { text-decoration: underline; }
+.rezervacija-podaci { font-size: 0.95rem; }
+.rezervacija-iznos { color: var(--tekst); }
+.rezervacija-gost { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.rezervacija-napomena { margin: 0.2rem 0 0; padding: 0.45rem 0.7rem; border-left: 3px solid var(--linija); color: #4a505c; font-style: italic; }
+.red-usluge-napomena.placena { color: #1f7a3d; }
+.red-rezervacije .red-usluge-akcije { align-content: start; }
+.red-rezervacije .red-usluge-akcije .polje-greska { flex-basis: 100%; text-align: right; margin: 0; }
+.odbijanje-rezervacije { display: grid; gap: 0.5rem; width: min(280px, 100%); }
+
+.modal-pozadina {
+  position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 1rem;
+  background: rgba(16, 24, 40, 0.45); backdrop-filter: blur(4px);
+}
+.modal {
+  width: min(440px, 100%); max-height: calc(100vh - 2rem); overflow-y: auto; display: grid; gap: 0.8rem;
+  padding: 1.5rem; border-radius: 20px; background: #fff; box-shadow: 0 24px 60px -20px rgba(16, 24, 40, 0.45);
+}
+.modal h2 { margin: 0; }
+.modal p { margin: 0; }
+.modal-dno { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.3rem; }
+.modal-dno .dugme { border: 0; cursor: pointer; padding: 0.65rem 1.1rem; }
+.demo-oznaka { padding: 0.6rem 0.8rem; border-radius: 10px; background: rgba(183, 121, 31, 0.12); color: #6f4a10; font-size: 0.88rem; }
+.kartica-pregled {
+  display: grid; gap: 0.8rem; padding: 1rem 1.1rem; border-radius: 14px; color: #fff; aspect-ratio: 2.1;
+  width: min(320px, 100%); justify-self: center;
+  background: linear-gradient(135deg, var(--plava), #1b6fa8 60%, #3fa0c8); box-shadow: 0 14px 30px -14px rgba(12, 64, 118, 0.8);
+  align-content: space-between; font-family: ui-monospace, Consolas, monospace;
+}
+.kartica-cip { width: 42px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #f3d27a, #c99a2e); }
+.kartica-broj { font-size: 1.25rem; letter-spacing: 0.08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kartica-dno { display: flex; justify-content: space-between; gap: 1rem; text-transform: uppercase; font-size: 0.85rem; }
+.kartica-dno span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Promocija ---------- */
+.znacka-promocije {
+  position: absolute; left: 0.75rem; bottom: 0.75rem;
+  padding: 0.25rem 0.6rem; border-radius: 999px;
+  background: linear-gradient(135deg, #b7791f, #d69e2e); color: #fff;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+  box-shadow: 0 4px 12px -4px rgba(183, 121, 31, 0.7);
+}
+.kartica-omot.promovisana > .kartica-usluge { box-shadow: inset 0 0 0 2px rgba(214, 158, 46, 0.55), 0 1px 3px rgba(16, 24, 40, 0.06); }
+.preporuceno {
+  margin: 0 0 2rem; padding: 1.2rem 1.2rem 1.4rem; border-radius: 22px;
+  background: linear-gradient(135deg, rgba(214, 158, 46, 0.14), rgba(12, 64, 118, 0.06));
+}
+.preporuceno h2 { margin: 0 0 1rem; font-size: 1.15rem; }
+.red-promovisanih { margin-bottom: 1.4rem; padding-bottom: 1.4rem; border-bottom: 1px dashed var(--linija); }
+.status-aktivna { background: rgba(47, 111, 62, 0.14); color: #2f6f3e; }
+.status-istekla { background: rgba(16, 24, 40, 0.07); color: #5b6270; }
+.red-usluge-promocija { margin: 0.1rem 0 0; color: #8a5a12; }
+.red-usluge-promocija.aktivna { color: #2f6f3e; font-weight: 600; }
+.promocija-usluge .nazad { display: inline-block; margin-bottom: 0.6rem; }
+.cenik { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.cenik-tip { display: grid; gap: 0.5rem; align-content: start; padding: 1.2rem; border-radius: 18px; background: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06); }
+.cenik-tip h3 { margin: 0; font-size: 1.1rem; }
+.cenik-tip p { margin: 0; }
+.cenik-tip.zauzet { opacity: 0.7; }
+.cenik-mesta { color: #2f6f3e; }
+.cenik-mesta.popunjeno { color: #8a5a12; }
+.cenik-opcije { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.3rem; }
+.cenik-opcija {
+  display: grid; gap: 0.15rem; justify-items: start; padding: 0.8rem 0.9rem; border-radius: 14px; cursor: pointer;
+  border: 1px solid var(--linija); background: #fbfaf8; font: inherit; color: inherit; text-align: left;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.cenik-opcija strong { font-size: 1.15rem; }
+.cenik-opcija:hover:not(:disabled) { border-color: var(--plava); }
+.cenik-opcija.izabrana { border-color: var(--crvena); box-shadow: 0 0 0 3px rgba(198, 54, 60, 0.15); background: #fff; }
+.cenik-opcija:disabled { cursor: default; }
+.promocija-dno { display: grid; justify-items: start; gap: 0.6rem; margin: 1.2rem 0 1.6rem; }
+.promocija-dno .dugme { border: 0; cursor: pointer; }
+.promocija-dno .dugme:disabled { opacity: 0.55; cursor: default; transform: none; box-shadow: none; }
+.uputstvo-uplate { margin: 0 0 1.2rem; padding: 0.9rem 1rem; border-radius: 12px; background: rgba(47, 111, 62, 0.1); color: #1f5e31; }
+.uputstvo-uplate code, .red-promocije code { font-weight: 700; }
+.promocije-naslov { margin: 0 0 0.6rem; font-size: 1.05rem; }
+.lista-promocija { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.red-promocije {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.8rem; padding: 0.9rem 1.1rem;
+  border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+}
+.red-promocije-glavno { display: grid; gap: 0.25rem; min-width: 0; flex: 1 1 320px; }
+.red-promocije-glavno a { color: inherit; }
+.red-promocije-desno { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; justify-content: flex-end; }
+.red-promocije-desno .dugme { padding: 0.5rem 0.95rem; font-size: 0.9rem; border: 0; cursor: pointer; }
+
+/* Slogan Kapije (registracija) */
+.kartica-forme > .slogan {
+  margin: -0.2rem 0 0.4rem; font-size: 1.08rem; font-weight: 600; font-style: italic;
+  color: var(--crvena); letter-spacing: -0.01em;
 }
