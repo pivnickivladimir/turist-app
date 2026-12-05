@@ -1,10 +1,14 @@
 # Turistički vodič Srbije
 
-Platforma koja povezuje turiste sa lokalnim turističkim vodičima i domaćinima u Srbiji. Timski projekat, trenutno **prototip bez backenda**: svi podaci su u JS fajlovima.
+Platforma koja povezuje turiste sa lokalnim turističkim vodičima i domaćinima u Srbiji. Timski projekat u repou `pivnickivladimir/turist-app`: `frontend/` (ovaj deo, React) i `backend/` (Spring Boot + MySQL, radi ga drugi deo tima).
+
+Frontend za sada radi sa **demo podacima u JS fajlovima** (`src/data/`) i ide ispred backenda. Kako backend završava endpointe, frontend prelazi na njih. **Dogovor o endpointima i obliku JSON-a je u `../docs/API.md`**: novi podaci i polja prate taj dokument, a ako se dogovor menja, menja se i on.
 
 Korisnik komunicira na **srpskom (latinica)**. Odgovaraj na srpskom, radi korak po korak i pokaži rezultat pre sledećeg koraka. Kod, nazivi fajlova, komponenti i CSS klasa su takođe na srpskom (npr. `Pocetna`, `KarticaUsluge`, `.kartica-usluge`). Prati tu konvenciju.
 
 ## Pokretanje
+
+Komande se pokreću iz foldera `frontend/` (git komande iz korena repoa). U PowerShell-u korisnika je `npm.ps1` blokiran (execution policy), pa mu predlaži `npm.cmd`.
 
 ```
 npm run dev      # http://localhost:5173
@@ -87,7 +91,7 @@ Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u 
 - Wikipedia API vraća 429 kod mnogo zahteva zaredom. Za korisnike to nije problem (jedan zahtev po gradu), ali u skriptama treba praviti pauze.
 - **Vite dev server ume da zadrži zastareo keš** posle `npm install` ili većih prepisivanja fajlova (simptomi: „more than one copy of React“, „does not provide an export named 'default'“, prazna stranica). Rešenje: ugasi proces i pokreni `npm run dev -- --force`. `TaskStop` ne gasi uvek node proces, pa proveri port 5173 (`Get-NetTCPConnection -LocalPort 5173`).
 - Vizuelna provera: headless Edge (`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`) preko puppeteer-core iz scratchpad foldera. **Pokretati iz PowerShell-a**, jer iz Git Bash-a Edge ne može da se pokrene. U PowerShell `Get-Content`/`Set-Content` kvare UTF-8 (š, đ...), pa skripte menjaj kroz Bash.
-- Git nema podešeno ime i email korisnika. Dosadašnji commitovi su sa `-c user.name="Turisticki vodic" -c user.email="dev@localhost"`. Pitaj korisnika pre podešavanja njegovih podataka.
+- Git radni tok: grana `main` je zajednička. Svaka izmena ide na svoju granu, pa pull request na GitHub-u (bez `gh` CLI-ja, PR se otvara preko sajta). Pre nove grane: `git checkout main` i `git pull`.
 
 ## Sledeći koraci (dogovoreno)
 
@@ -95,4 +99,5 @@ Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u 
 2. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
 3. Više fade prelaza između sekcija na početnoj stranici.
 4. Na telefonu je `KutijaCene` na dnu stranice usluge: razmotriti traku sa cenom koja je uvek vidljiva.
-5. Kasnije: kontakt/rezervacije (sada dugme samo prikazuje „uskoro“), backend, pravi ponuđači, servis za mape.
+5. Sloj `src/api/`: stranice ne uvoze `src/data/` direktno, već async funkcije (`getGradovi`, `getUsluge`, `getUsluga`, `getPonudjac`...) koje sada čitaju demo podatke, a kasnije pozivaju endpointe iz `../docs/API.md`. Uz to stanja učitavanja/greške i Vite proxy `/api` → `localhost:8080`.
+6. Kasnije: kontakt/rezervacije (sada dugme samo prikazuje „uskoro“), pravi ponuđači, servis za mape.
