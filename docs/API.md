@@ -2,8 +2,8 @@
 
 Ovaj dokument opisuje **endpointe koje frontend očekuje od backenda** i tačan oblik JSON odgovora.
 Javni endpointi (gradovi, kategorije, usluge, ponuđači) su napravljeni i frontend ih koristi preko
-`frontend/src/api/`. Prijava i nalozi (`/api/auth/*`) su takođe napravljeni. Endpointi označeni sa 🆕 (profil i usluge
-ponuđača, `/api/ja/*`) su dogovoreni, ali ih backend još nije napravio.
+`frontend/src/api/`. Prijava i nalozi (`/api/auth/*`), zahtev ponuđača i usluge ponuđača (`/api/ja/*`) su takođe
+napravljeni. Endpointi označeni sa 🆕 (`PUT /api/ja/ponudjac`) su dogovoreni, ali ih backend još nije napravio.
 Živi primer svakog polja su demo podaci u `backend/src/main/resources/seed/demo-podaci.json`.
 
 > Ako backend tim želi drugačiji oblik nekog odgovora, izmenite ovaj dokument u istom pull requestu,
@@ -26,6 +26,8 @@ ponuđača, `/api/ja/*`) su dogovoreni, ali ih backend još nije napravio.
 - Kategorije usluga (dogovor tima, decembar 2026): `priroda`, `znamenitosti`, `sport-rekreacija`.
   **Smeštaja nema** (platforma je za ture i aktivnosti). Frontend ih i dalje čita sa `/api/kategorije`,
   umesto da budu zakucane u kodu.
+- Javni `GET /api/usluge` i `GET /api/usluge/{slug}` vraćaju samo **odobrene** usluge; usluga koja čeka odobrenje
+  ili je odbijena je za javnost **404** (vidi „Usluge prijavljenog ponuđača“).
 
 ## Pregled endpointa
 
@@ -49,10 +51,14 @@ ponuđača, `/api/ja/*`) su dogovoreni, ali ih backend još nije napravio.
 | GET | `/api/admin/zahtevi/{id}/dokumenti/{dokumentId}` 🔒👑 | fajl | admin: otvaranje dokumenta |
 | POST | `/api/admin/zahtevi/{id}/odobri`, `/odbij` 🔒👑 | `ZahtevPonudjaca` | admin: odluka |
 | PUT | `/api/ja/ponudjac` 🔒 | `Ponudjac` | izmena profila ponuđača (🆕) |
-| GET, POST | `/api/ja/usluge` 🔒 | `UslugaKratko[]`, `Usluga` | moje usluge, dodavanje usluge (🆕) |
-| PUT, DELETE | `/api/ja/usluge/{slug}` 🔒 | `Usluga`, — | izmena i brisanje svoje usluge (🆕) |
+| GET, POST | `/api/ja/usluge` 🔒🧭 | `UslugaPonudjacaKratko[]`, `UslugaPonudjaca` | Moj nalog → Moje usluge, dodavanje usluge |
+| GET, PUT, DELETE | `/api/ja/usluge/{slug}` 🔒🧭 | `UslugaPonudjaca`, — | forma za izmenu, izmena i brisanje svoje usluge |
+| GET | `/api/admin/usluge` 🔒👑 | `UslugaPonudjacaKratko[]` | admin: usluge na odobrenju |
+| GET | `/api/admin/usluge/{slug}` 🔒👑 | `UslugaPonudjaca` | admin: pregled usluge |
+| POST | `/api/admin/usluge/{slug}/odobri`, `/odbij` 🔒👑 | `UslugaPonudjaca` | admin: odluka |
 
-🔒 = traži prijavu (JWT token, vidi „Nalozi i prijava“ ispod). 👑 = samo uloga `ADMIN` (ostali dobijaju **403**).
+🔒 = traži prijavu (JWT token, vidi „Nalozi i prijava“ ispod). 👑 = samo uloga `ADMIN`, 🧭 = samo uloga `PONUDJAC`
+(ostali dobijaju **403**).
 Sve ostalo je javno.
 
 Parametri za `GET /api/usluge` (svi opcioni, mogu se kombinovati):
@@ -251,8 +257,8 @@ a `licenca` i `izvor` mogu biti `null`.
 ## Nalozi i prijava
 
 > **Status:** prijava (`/api/auth/*`), zahtev ponuđača (`/api/ja/zahtev-ponudjaca`) i odluka admina
-> (`/api/admin/zahtevi`) su napravljeni i frontend ih koristi. `PUT /api/ja/ponudjac` i `/api/ja/usluge` (🆕)
-> backend još nije napravio.
+> (`/api/admin/zahtevi`), usluge ponuđača (`/api/ja/usluge`) i odobravanje usluga (`/api/admin/usluge`) su napravljeni
+> i frontend ih koristi. `PUT /api/ja/ponudjac` (🆕) backend još nije napravio.
 
 ### Dogovor tima
 
@@ -481,16 +487,21 @@ Odgovori:
 Menja javni profil (`ime`, `grad`, `uloga`, `opis`, `jezici`), vraća **200** i `Ponudjac`. Slug se ne menja.
 Samo za ulogu `PONUDJAC` (ostali: **403**).
 
-### `/api/ja/usluge` 🔒: usluge prijavljenog ponuđača
+### `/api/ja/usluge` 🔒🧭: usluge prijavljenog ponuđača
 
-Sve traži ulogu `PONUDJAC` (odobren zahtev); bez nje **403**.
+Sve traži ulogu `PONUDJAC` (odobren zahtev); bez nje **403**. **Novu i izmenjenu uslugu odobrava admin**
+(dogovor tima, decembar 2026): dok je ne odobri, usluga nije javna.
 
-- `GET /api/ja/usluge`: `UslugaKratko[]` svih usluga tog ponuđača.
-- `POST /api/ja/usluge`: nova usluga, odgovor **201** i pun oblik `Usluga`.
-- `PUT /api/ja/usluge/{slug}`: izmena (isto telo kao POST), **200** i `Usluga`. Tuđa usluga: **403**.
-- `DELETE /api/ja/usluge/{slug}`: brisanje, **204**. Tuđa usluga: **403**.
+- `GET /api/ja/usluge`: `UslugaPonudjacaKratko[]`, sve usluge ponuđača u svim statusima, najnovije prve.
+- `GET /api/ja/usluge/{slug}`: `UslugaPonudjaca` (za formu izmene).
+- `POST /api/ja/usluge`: nova usluga, **201** i `UslugaPonudjaca` sa statusom `NA_CEKANJU`.
+- `PUT /api/ja/usluge/{slug}`: izmena (isto telo kao POST), **200** i `UslugaPonudjaca`. **Izmena vraća uslugu
+  na odobrenje** (`NA_CEKANJU`, razlog odbijanja se briše), i kad je bila odobrena: do ponovnog odobrenja nije javna.
+  Slug se ne menja.
+- `DELETE /api/ja/usluge/{slug}`: brisanje (sa cenama, slikama i recenzijama), **204**.
+- Tuđa usluga: **403** („Ovo nije vaša usluga.“); nepostojeća: **404**.
 
-Telo za POST i PUT (polja kao u punom obliku usluge, bez onih koje računa ili postavlja backend):
+Telo za POST i PUT:
 
 ```json
 {
@@ -508,14 +519,61 @@ Telo za POST i PUT (polja kao u punom obliku usluge, bez onih koje računa ili p
 }
 ```
 
-- Backend postavlja `slug` (iz `naziv`), `ponudjac` (prijavljeni korisnik), `ocena` i prazne `recenzije`.
-- `slike`: za sada **prazan niz** (otpremanje fotografija još nije dogovoreno); frontend prikazuje zamenu.
-- Validacija (**400** sa `fieldErrors`): `naziv`, `kategorija`, `grad`, `kratakOpis` obavezni; `opis` bar jedan
-  pasus; `cene` bar jedan stepen, stepeni se ne preklapaju, `min ≤ max`, `iznos > 0`.
+Validacija (**400**, `fieldErrors`; ključ je putanja polja, npr. `opis[0]`, `trajanje.vrednost`, `cene[1].iznos`):
 
-> **Dogovor tima (decembar 2026): novu uslugu odobrava admin.** Tačan oblik (status usluge, admin lista,
-> šta se dešava sa izmenom već odobrene usluge) upisuje se ovde u PR-u „Moje usluge“.
-> Javni `GET /api/usluge` i `GET /api/usluge/{slug}` vraćaju samo odobrene usluge.
+| Polje | Pravilo |
+|---|---|
+| `naziv` | 5–150 znakova; od njega backend pravi `slug` (jedinstven, `-2`, `-3`...) |
+| `kategorija`, `grad` | `id` kategorije i slug grada sa `/api/kategorije` i `/api/gradovi` |
+| `kratakOpis` | 20–300 znakova |
+| `opis` | 1–20 pasusa, svaki neprazan, do 3000 znakova |
+| `trajanje.vrednost` | 0,5–999, najviše jedna decimala; `jedinica`: `h` | `dan` | `noc`; `minimum` opciono (`false`) |
+| `ukljuceno` | opciono, do 20 stavki, svaka neprazna, do 200 znakova |
+| `cene` | 1–10 stepeni; `oznaka` do 60 znakova, `min`/`max` 1–500, `min ≤ max`, `iznos` 1–10.000.000 RSD, `po`: `osoba` | `grupa` | `noc` |
+| `cene` (zajedno) | prvi stepen počinje od 1, stepeni se **ne preklapaju i nemaju rupa** (svaki sledeći počinje od `max` prethodnog + 1); greška ide na ključ `cene` |
+
+Backend postavlja `slug`, `ponudjac` (prijavljeni korisnik) i `status`. `slike`: za sada **prazan niz**
+(otpremanje fotografija je posebna celina); frontend prikazuje zamensku sliku.
+
+### `UslugaPonudjaca`
+
+```json
+{
+  "id": 17,
+  "slug": "tura-kroz-petrovaradinsku-tvrdjavu",
+  "naziv": "Tura kroz Petrovaradinsku tvrđavu",
+  "kategorija": "znamenitosti",
+  "grad": "novi-sad",
+  "ponudjac": { "slug": "milica", "ime": "Milica R.", "boja": "#0c4076", "verifikovan": true },
+  "kratakOpis": "...",
+  "opis": ["..."],
+  "trajanje": { "vrednost": 2.5, "jedinica": "h", "minimum": false },
+  "ukljuceno": ["..."],
+  "cene": [{ "oznaka": "1 osoba", "min": 1, "max": 1, "iznos": 3000, "po": "osoba" }],
+  "slike": [],
+  "status": "NA_CEKANJU",
+  "razlogOdbijanja": null,
+  "izmenjeno": "2026-12-05T17:49:32Z",
+  "odluceno": null
+}
+```
+
+- `status`: `NA_CEKANJU` | `ODOBRENA` | `ODBIJENA`. `razlogOdbijanja` samo kad je odbijena.
+- `izmenjeno`: poslednje slanje (nova ili izmena); `odluceno`: kad je admin poslednji put odlučio.
+- `UslugaPonudjacaKratko` (liste): `id`, `slug`, `naziv`, `kategorija`, `grad`, `ponudjac`, `kratakOpis`,
+  `cene`, `slike` (samo naslovna), `status`, `razlogOdbijanja`, `izmenjeno`.
+
+### Admin: usluge 🔒👑
+
+- `GET /api/admin/usluge?status=NA_CEKANJU`: `UslugaPonudjacaKratko[]`, najstarija izmena prva (red čekanja).
+  `status`: `NA_CEKANJU` | `ODOBRENA` | `ODBIJENA`; bez parametra sve. Nepoznat status: **400**.
+- `GET /api/admin/usluge/{slug}`: `UslugaPonudjaca`.
+- `POST /api/admin/usluge/{slug}/odobri`: **200**, usluga postaje javna.
+- `POST /api/admin/usluge/{slug}/odbij` sa `{ "razlog": "..." }` (obavezan, do 500 znakova): **200**. Ponuđač vidi
+  razlog, ispravi uslugu i ona ponovo čeka odobrenje.
+- Odluka o usluzi koja nije `NA_CEKANJU`: **409** („Usluga je već rešena.“).
+
+Usluge koje su postojale pre ovog pravila (demo podaci) su odobrene.
 
 ---
 

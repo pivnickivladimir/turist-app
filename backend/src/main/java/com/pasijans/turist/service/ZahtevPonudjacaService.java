@@ -1,6 +1,5 @@
 package com.pasijans.turist.service;
 
-import java.text.Normalizer;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -38,6 +37,7 @@ import com.pasijans.turist.repository.KorisnikRepository;
 import com.pasijans.turist.repository.PonudjacRepository;
 import com.pasijans.turist.repository.ZahtevPonudjacaRepository;
 import com.pasijans.turist.service.SkladisteDokumenata.SacuvanFajl;
+import com.pasijans.turist.util.Slug;
 
 /**
  * Zahtev korisnika da postane davalac usluga (ponudjac) i odluka admina (docs/API.md, "Zahtev ponudjaca").
@@ -187,7 +187,7 @@ public class ZahtevPonudjacaService {
 
 		Ponudjac p = new Ponudjac();
 		p.setKorisnik(k);
-		p.setSlug(jedinstvenSlug(z.getIme()));
+		p.setSlug(Slug.jedinstven(z.getIme(), "ponudjac", ponudjaci::existsBySlug));
 		p.setIme(z.getIme());
 		p.setGrad(z.getGrad());
 		p.setZanimanje(z.getZanimanje());
@@ -258,24 +258,6 @@ public class ZahtevPonudjacaService {
 		d.setVelicina(s.velicina());
 		d.setFajl(s.fajl());
 		return d;
-	}
-
-	/** "Jelena Đurić" -> "jelena-djuric"; ako je zauzet, "jelena-djuric-2" itd. */
-	private String jedinstvenSlug(String ime) {
-		String s = ime.toLowerCase(Locale.ROOT).replace("đ", "dj");
-		s = Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-		s = s.replaceAll("[^a-z0-9]+", "-").replaceAll("(^-+|-+$)", "");
-		if (s.length() > 70) {
-			s = s.substring(0, 70).replaceAll("-+$", "");
-		}
-		if (s.isEmpty()) {
-			s = "ponudjac";
-		}
-		String kandidat = s;
-		for (int i = 2; ponudjaci.existsBySlug(kandidat); i++) {
-			kandidat = s + "-" + i;
-		}
-		return kandidat;
 	}
 
 	private ZahtevPonudjacaDto dto(ZahtevPonudjaca z) {

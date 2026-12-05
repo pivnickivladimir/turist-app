@@ -38,6 +38,7 @@ src/
                           useUsluga(slug), usePonudjac(slug), useGrad(slug), useKategorija(id)
                           -> { status: 'ucitavanje' | 'ok' | 'greska' | 'idle', podaci, greska }
     auth.js               registracija, prijava, ja, izmeniProfil (PUT /api/auth/ja), promeniLozinku, punoIme(korisnik)
+    usluge.js             moje usluge (/api/ja/usluge) i admin odobravanje (/api/admin/usluge), NAZIV_STATUSA_USLUGE
     zahtevPonudjaca.js    zahtev za davaoca usluga (multipart FormData) i admin: lista, detalj, dokument (blob), odobri, odbij
     token.js              JWT u localStorage; klijent.js ga šalje kao Authorization: Bearer
   nalog/
@@ -50,7 +51,10 @@ src/
     Usluge.jsx            "/usluge/:slug": hero slika grada sa fade-om, filteri po kategoriji, sortiranje
     Usluga.jsx            "/usluga/:slug": galerija, ponuđač, opis, uključeno, recenzije, KutijaCene
     Ponudjac.jsx          "/ponudjac/:slug": profil ponuđača i njegove usluge
-    Nalog.jsx             "/nalog" (Moj nalog): zaglavlje sa ulogama, tab Profil (lični podaci, promena lozinke); nov tab se dodaje u TABOVI
+    Nalog.jsx             "/nalog" (Moj nalog): okvir (zaglavlje, tabovi kao NavLink, <Outlet/>) i NalogProfil; nov tab = TABOVI + ugnežđena ruta u App.jsx
+    MojeUsluge.jsx        "/nalog/usluge" (tab, samo ponuđač): lista sa statusom, izmena, brisanje
+    FormaUsluge.jsx       "/nalog/usluge/nova" i "/nalog/usluge/:slug": forma usluge (pasusi, stepeni cena sa proverom preklapanja)
+    AdminUsluge.jsx       "/admin/usluge" i "/admin/usluge/:slug": usluge na odobrenju, odobri/odbij
     PostaniPonudjac.jsx   "/postani-ponudjac": forma zahteva (profil, fizičko/pravno lice, dokumenti, ugovor) ili status zahteva
     AdminZahtevi.jsx      "/admin/zahtevi" (lista po statusu) i "/admin/zahtevi/:id" (podaci, dokumenti, odobri/odbij)
   components/
@@ -62,6 +66,7 @@ src/
     Otkrij.jsx            animacija pojavljivanja pri skrolovanju (IntersectionObserver)
     Polje.jsx             polje forme sa oznakom i greškom (ApiGreska.polja = fieldErrors); kao="textarea" ili "select"
     Stanje.jsx            Ucitavanje (skelet), Greska (404 -> "nije pronađen", ostalo -> "Pokušaj ponovo"), StanjeStranice
+    OznakaStatusa.jsx     oznaka statusa (props: status, nazivi)
     ZamenskaSlika.jsx     usluga bez fotografija (props: kategorija, tekst)
     Galerija.jsx, Lightbox.jsx, KutijaCene.jsx, Recenzije.jsx, Ocena.jsx, Avatar.jsx
   utils/
@@ -69,6 +74,7 @@ src/
     useWikiOpis.js        REST API sr.wikipedia (page/summary), keš u memoriji
     latinica.js           ćirilica -> latinica (Wikipedia ne vraća latinicu pouzdano)
     pretraga.js           normalizacija teksta za pretragu
+    useUcitavanje.js      učitavanje podataka koji se ne keširaju (admin, moje usluge): { status, podaci, greska, osvezi }
     datum.js              datum(iso, saVremenom) za prikaz (sr-Latn-RS)
   valuta/
     ValutaContext.jsx     izabrana valuta (localStorage), kursevi, formatCena(iznosRsd)

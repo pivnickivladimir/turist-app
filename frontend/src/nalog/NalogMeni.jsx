@@ -44,18 +44,28 @@ export default function NalogMeni() {
             Moj nalog
           </Link>
           {jePonudjac ? (
-            <Link role="menuitem" to={`/ponudjac/${korisnik.ponudjac}`} onClick={zatvori}>
-              Moj javni profil
-            </Link>
+            <>
+              <Link role="menuitem" to="/nalog/usluge" onClick={zatvori}>
+                Moje usluge
+              </Link>
+              <Link role="menuitem" to={`/ponudjac/${korisnik.ponudjac}`} onClick={zatvori}>
+                Moj javni profil
+              </Link>
+            </>
           ) : (
             <Link role="menuitem" to="/postani-ponudjac" onClick={zatvori}>
               {naCekanju ? 'Zahtev za ponuđača (na čekanju)' : 'Postani davalac usluga'}
             </Link>
           )}
           {jeAdmin && (
-            <Link role="menuitem" to="/admin/zahtevi" onClick={zatvori}>
-              Zahtevi ponuđača
-            </Link>
+            <>
+              <Link role="menuitem" to="/admin/zahtevi" onClick={zatvori}>
+                Zahtevi ponuđača
+              </Link>
+              <Link role="menuitem" to="/admin/usluge" onClick={zatvori}>
+                Usluge na odobrenju
+              </Link>
+            </>
           )}
           <button
             role="menuitem"

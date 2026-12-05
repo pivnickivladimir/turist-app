@@ -1,19 +1,20 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { promeniLozinku, punoIme } from '../api/auth'
 import Avatar from '../components/Avatar'
 import Polje from '../components/Polje'
 import { useNalog } from '../nalog/NalogContext'
 import { datum } from '../utils/datum'
 
-// Tabovi naloga. Ostali tabovi (omiljene, rezervacije, moje usluge) dolaze u sledećim koracima.
+// Tabovi naloga (podstranice /nalog/...). samoPonudjac: vidi ih samo uloga PONUDJAC; uskoro: još ne postoje.
 const TABOVI = [
-  { naziv: 'Profil', aktivan: true },
+  { naziv: 'Profil', putanja: '/nalog' },
+  { naziv: 'Moje usluge', putanja: '/nalog/usluge', samoPonudjac: true },
   { naziv: 'Omiljene', uskoro: true },
   { naziv: 'Rezervacije', uskoro: true },
 ]
 
-// "/nalog": kontrolna tabla prijavljenog korisnika. Za sada tab "Profil".
+// "/nalog": kontrolna tabla prijavljenog korisnika. Zaglavlje i tabovi su zajednički, a tab je podstranica (Outlet).
 export default function Nalog() {
   const { korisnik, jePonudjac, jeAdmin } = useNalog()
 
@@ -45,25 +46,39 @@ export default function Nalog() {
         </div>
       </header>
 
-      <div className="tabovi nalog-tabovi" role="tablist">
-        {TABOVI.map((t) => (
-          <button key={t.naziv} role="tab" aria-selected={Boolean(t.aktivan)} disabled={t.uskoro}
-            className={`tab${t.aktivan ? ' aktivan' : ''}`}>
-            {t.naziv}
-            {t.uskoro && <span className="tab-broj">uskoro</span>}
-          </button>
-        ))}
-      </div>
+      <nav className="tabovi nalog-tabovi" aria-label="Delovi naloga">
+        {TABOVI.filter((t) => !t.samoPonudjac || jePonudjac).map((t) =>
+          t.uskoro ? (
+            <span key={t.naziv} className="tab tab-uskoro" aria-disabled="true">
+              {t.naziv} <span className="tab-broj">uskoro</span>
+            </span>
+          ) : (
+            <NavLink key={t.naziv} to={t.putanja} end={t.putanja === '/nalog'}
+              className={({ isActive }) => `tab${isActive ? ' aktivan' : ''}`}>
+              {t.naziv}
+            </NavLink>
+          ),
+        )}
+      </nav>
 
+      <Outlet />
+    </main>
+  )
+}
+
+// "/nalog" (tab Profil): lični podaci i promena lozinke.
+export function NalogProfil() {
+  const { korisnik } = useNalog()
+  return (
+    <>
       {!korisnik.prezime && (
         <p className="nalog-obavestenje" role="status">Dopunite prezime u ličnim podacima.</p>
       )}
-
       <div className="nalog-mreza">
         <LicniPodaci />
         <PromenaLozinke />
       </div>
-    </main>
+    </>
   )
 }
 

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { useGradovi } from '../api'
+import { useNazivGrada } from '../api'
 import { ocistiKes } from '../api/klijent'
 import {
   adminDokument,
@@ -11,32 +11,11 @@ import {
   odbijZahtev,
   odobriZahtev,
 } from '../api/zahtevPonudjaca'
+import OznakaStatusaOsnovna from '../components/OznakaStatusa'
 import Polje from '../components/Polje'
 import { Greska, Ucitavanje } from '../components/Stanje'
 import { datum } from '../utils/datum'
-
-// Učitava podatke funkcijom `ucitaj` i vraća { status, podaci, greska, osvezi }.
-function useUcitavanje(ucitaj) {
-  const [stanje, setStanje] = useState({ status: 'ucitavanje' })
-  const [krug, setKrug] = useState(0)
-  useEffect(() => {
-    let aktivan = true
-    ucitaj()
-      .then((podaci) => aktivan && setStanje({ status: 'ok', podaci }))
-      .catch((greska) => aktivan && setStanje({ status: 'greska', greska }))
-    return () => {
-      aktivan = false
-    }
-  }, [ucitaj, krug])
-  const osvezi = useCallback(() => setKrug((k) => k + 1), [])
-  return { ...stanje, osvezi }
-}
-
-// Slug grada -> naziv (za prikaz).
-function useNazivGrada() {
-  const gradovi = useGradovi()
-  return (slug) => gradovi.podaci?.find((g) => g.slug === slug)?.naziv ?? slug
-}
+import { useUcitavanje } from '../utils/useUcitavanje'
 
 const FILTERI = [
   ['NA_CEKANJU', 'Na čekanju'],
@@ -96,9 +75,7 @@ export function AdminZahtevi() {
   )
 }
 
-function OznakaStatusa({ status }) {
-  return <span className={`oznaka-statusa status-${status.toLowerCase()}`}>{NAZIV_STATUSA[status] ?? status}</span>
-}
+const OznakaStatusa = ({ status }) => <OznakaStatusaOsnovna status={status} nazivi={NAZIV_STATUSA} />
 
 // "/admin/zahtevi/:id": podaci, dokumenti i odluka.
 export function AdminZahtev() {

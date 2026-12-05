@@ -1,10 +1,17 @@
 package com.pasijans.turist.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -126,10 +133,88 @@ public final class ZahtevDto {
 			boolean ugovorPrihvacen) {
 	}
 
-	/** POST /api/admin/zahtevi/{id}/odbij */
+	/** POST /api/admin/zahtevi/{id}/odbij i POST /api/admin/usluge/{slug}/odbij */
 	public record OdbijanjeZahtev(
 			@NotBlank(message = "Napišite razlog odbijanja.")
 			@Size(max = 500, message = "Najviše 500 znakova.")
 			String razlog) {
+	}
+
+	/**
+	 * POST /api/ja/usluge i PUT /api/ja/usluge/{slug}. Postojanje kategorije i grada i to da se cenovni stepeni
+	 * ne preklapaju proverava servis.
+	 */
+	public record UslugaZahtev(
+			@NotBlank(message = "Unesite naziv usluge.")
+			@Size(min = 5, max = 150, message = "Naziv mora imati od 5 do 150 znakova.")
+			String naziv,
+
+			@NotBlank(message = "Izaberite kategoriju.")
+			String kategorija,
+
+			@NotBlank(message = "Izaberite grad.")
+			String grad,
+
+			@NotBlank(message = "Unesite kratak opis.")
+			@Size(min = 20, max = 300, message = "Kratak opis mora imati od 20 do 300 znakova.")
+			String kratakOpis,
+
+			@NotEmpty(message = "Napišite opis usluge.")
+			@Size(max = 20, message = "Najviše 20 pasusa.")
+			List<@NotBlank(message = "Pasus ne sme biti prazan.") @Size(max = 3000, message = "Pasus može imati najviše 3000 znakova.") String> opis,
+
+			@NotNull(message = "Unesite trajanje.")
+			@Valid
+			TrajanjeZahtev trajanje,
+
+			@Size(max = 20, message = "Najviše 20 stavki.")
+			List<@NotBlank(message = "Stavka ne sme biti prazna.") @Size(max = 200, message = "Stavka može imati najviše 200 znakova.") String> ukljuceno,
+
+			@NotEmpty(message = "Dodajte bar jedan cenovni stepen.")
+			@Size(max = 10, message = "Najviše 10 cenovnih stepeni.")
+			@Valid
+			List<CenaZahtev> cene) {
+	}
+
+	/** Trajanje: vrednost u satima, danima ili nocima, najvise jedna decimala (2.5). */
+	public record TrajanjeZahtev(
+			@NotNull(message = "Unesite trajanje.")
+			@DecimalMin(value = "0.5", message = "Trajanje mora biti najmanje 0,5.")
+			@DecimalMax(value = "999", message = "Trajanje je predugo.")
+			@Digits(integer = 3, fraction = 1, message = "Najviše jedna decimala (npr. 2,5).")
+			BigDecimal vrednost,
+
+			@NotBlank(message = "Izaberite jedinicu.")
+			@Pattern(regexp = "h|dan|noc", message = "Jedinica mora biti h, dan ili noc.")
+			String jedinica,
+
+			// Izostavljeno = false.
+			Boolean minimum) {
+	}
+
+	/** Cenovni stepen: za koliko ljudi vazi (od-do, ukljucivo) i iznos u RSD. */
+	public record CenaZahtev(
+			@NotBlank(message = "Unesite oznaku (npr. 2–5 osoba).")
+			@Size(max = 60, message = "Oznaka može imati najviše 60 znakova.")
+			String oznaka,
+
+			@NotNull(message = "Unesite od koliko osoba.")
+			@Min(value = 1, message = "Najmanje 1.")
+			@Max(value = 500, message = "Najviše 500.")
+			Integer min,
+
+			@NotNull(message = "Unesite do koliko osoba.")
+			@Min(value = 1, message = "Najmanje 1.")
+			@Max(value = 500, message = "Najviše 500.")
+			Integer max,
+
+			@NotNull(message = "Unesite cenu.")
+			@Min(value = 1, message = "Cena mora biti veća od 0.")
+			@Max(value = 10_000_000, message = "Cena je prevelika.")
+			Long iznos,
+
+			@NotBlank(message = "Izaberite način obračuna.")
+			@Pattern(regexp = "osoba|grupa|noc", message = "Obračun mora biti osoba, grupa ili noc.")
+			String po) {
 	}
 }

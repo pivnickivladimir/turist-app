@@ -81,6 +81,27 @@ public final class ApiDto {
 	}
 
 	/**
+	 * Usluga u panelu ponudjaca i u listi za admina (GET /api/ja/usluge, GET /api/admin/usluge).
+	 * Kao kartica, ali sa statusom; slike sadrze samo naslovnu.
+	 *
+	 * @param status    "NA_CEKANJU" | "ODOBRENA" | "ODBIJENA"
+	 * @param izmenjeno poslednja izmena (slanje na odobrenje)
+	 */
+	public record UslugaPonudjacaKratkoDto(Long id, String slug, String naziv, String kategorija, String grad,
+			PonudjacKratkoDto ponudjac, String kratakOpis, List<CenaDto> cene, List<SlikaDto> slike, String status,
+			String razlogOdbijanja, Instant izmenjeno) {
+	}
+
+	/**
+	 * Cela usluga za izmenu (ponudjac) i pregled pre odobrenja (admin): sva polja iz forme, status i sve slike.
+	 */
+	public record UslugaPonudjacaDto(Long id, String slug, String naziv, String kategorija, String grad,
+			PonudjacKratkoDto ponudjac, String kratakOpis, List<String> opis, TrajanjeDto trajanje,
+			List<String> ukljuceno, List<CenaDto> cene, List<SlikaDto> slike, String status, String razlogOdbijanja,
+			Instant izmenjeno, Instant odluceno) {
+	}
+
+	/**
 	 * Prijavljeni korisnik (GET /api/auth/ja). Lozinka se nikad ne vraca.
 	 *
 	 * @param prezime         null za stare naloge dok ga ne dopune

@@ -26,6 +26,7 @@ import com.pasijans.turist.entity.Recenzija;
 import com.pasijans.turist.entity.Slika;
 import com.pasijans.turist.entity.Trajanje;
 import com.pasijans.turist.entity.Usluga;
+import com.pasijans.turist.entity.enums.StatusUsluge;
 import com.pasijans.turist.repository.GradRepository;
 import com.pasijans.turist.repository.KategorijaRepository;
 import com.pasijans.turist.repository.PonudjacRepository;
@@ -139,6 +140,7 @@ public class DemoPodaciSeeder implements ApplicationRunner {
 			Map<String, Grad> gradPoSlugu, Map<String, Ponudjac> ponudjacPoSlugu) {
 		for (var z : podaci.usluge()) {
 			var u = new Usluga();
+			u.setStatus(StatusUsluge.ODOBRENA); // demo usluge su vec javne
 			u.setSlug(z.slug());
 			u.setNaziv(z.naziv());
 			u.setKategorija(obavezno(kategorijaPoSlugu, z.kategorija(), "kategorija"));

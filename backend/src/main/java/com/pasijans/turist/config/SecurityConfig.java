@@ -29,7 +29,8 @@ import com.pasijans.turist.security.KorisnikJwtKonverter;
 
 /**
  * Stateless JWT prijava (docs/API.md, "Nalozi i prijava"): token stize kao {@code Authorization: Bearer ...}.
- * Javni endpointi rade bez prijave, sve ostalo trazi vazeci token (401). /api/admin/** trazi ulogu ADMIN (403).
+ * Javni endpointi rade bez prijave, sve ostalo trazi vazeci token (401). /api/admin/** trazi ulogu ADMIN,
+ * a /api/ja/usluge ulogu PONUDJAC (inace 403).
  * Uloge se citaju iz baze pri svakom zahtevu (KorisnikJwtKonverter).
  */
 @Configuration
@@ -62,6 +63,7 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(JAVNO).permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
+						.requestMatchers("/api/ja/usluge", "/api/ja/usluge/**").hasRole("PONUDJAC")
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(o -> o
 						.jwt(j -> j.jwtAuthenticationConverter(konverter))

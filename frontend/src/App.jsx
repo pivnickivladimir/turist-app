@@ -2,8 +2,11 @@ import { useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import NalogMeni from './nalog/NalogMeni'
 import ZasticenaRuta from './nalog/ZasticenaRuta'
+import { AdminUsluga, AdminUsluge } from './pages/AdminUsluge'
 import { AdminZahtev, AdminZahtevi } from './pages/AdminZahtevi'
-import Nalog from './pages/Nalog'
+import FormaUsluge from './pages/FormaUsluge'
+import MojeUsluge from './pages/MojeUsluge'
+import Nalog, { NalogProfil } from './pages/Nalog'
 import Pocetna from './pages/Pocetna'
 import PostaniPonudjac from './pages/PostaniPonudjac'
 import Prijava from './pages/Prijava'
@@ -43,9 +46,16 @@ export default function App() {
         <Route path="/ponudjac/:slug" element={<Ponudjac />} />
         <Route path="/prijava" element={<Prijava />} />
         <Route path="/registracija" element={<Prijava registracija />} />
-        <Route path="/nalog" element={<ZasticenaRuta><Nalog /></ZasticenaRuta>} />
+        <Route path="/nalog" element={<ZasticenaRuta><Nalog /></ZasticenaRuta>}>
+          <Route index element={<NalogProfil />} />
+          <Route path="usluge" element={<ZasticenaRuta uloga="PONUDJAC"><MojeUsluge /></ZasticenaRuta>} />
+          <Route path="usluge/nova" element={<ZasticenaRuta uloga="PONUDJAC"><FormaUsluge /></ZasticenaRuta>} />
+          <Route path="usluge/:slug" element={<ZasticenaRuta uloga="PONUDJAC"><FormaUsluge /></ZasticenaRuta>} />
+        </Route>
         <Route path="/postani-ponudjac" element={<ZasticenaRuta><PostaniPonudjac /></ZasticenaRuta>} />
         <Route path="/admin/zahtevi" element={<ZasticenaRuta uloga="ADMIN"><AdminZahtevi /></ZasticenaRuta>} />
+        <Route path="/admin/usluge" element={<ZasticenaRuta uloga="ADMIN"><AdminUsluge /></ZasticenaRuta>} />
+        <Route path="/admin/usluge/:slug" element={<ZasticenaRuta uloga="ADMIN"><AdminUsluga /></ZasticenaRuta>} />
         <Route path="/admin/zahtevi/:id" element={<ZasticenaRuta uloga="ADMIN"><AdminZahtev /></ZasticenaRuta>} />
         <Route path="*" element={<main className="sadrzaj stranica"><p className="tiho">Stranica ne postoji.</p></main>} />
       </Routes>

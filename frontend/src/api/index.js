@@ -73,3 +73,15 @@ export function useKategorija(id) {
   const kategorije = useKategorije()
   return kategorije.podaci?.find((k) => k.id === id)
 }
+
+// Slug grada -> naziv (za prikaz).
+export function useNazivGrada() {
+  const gradovi = useGradovi()
+  return (slug) => gradovi.podaci?.find((g) => g.slug === slug)?.naziv ?? slug
+}
+
+// id kategorije -> objekat kategorije (za prikaz).
+export function useKategorijePoId() {
+  const kategorije = useKategorije()
+  return (id) => kategorije.podaci?.find((k) => k.id === id)
+}

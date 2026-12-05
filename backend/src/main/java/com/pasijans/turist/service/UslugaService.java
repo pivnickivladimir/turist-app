@@ -17,6 +17,7 @@ import com.pasijans.turist.dto.ApiDto.UslugaKratkoDto;
 import com.pasijans.turist.entity.Recenzija;
 import com.pasijans.turist.entity.Slika;
 import com.pasijans.turist.entity.Usluga;
+import com.pasijans.turist.entity.enums.StatusUsluge;
 import com.pasijans.turist.exception.ResourceNotFoundException;
 import com.pasijans.turist.mapper.ApiMapper;
 import com.pasijans.turist.repository.CenovniStepenRepository;
@@ -74,10 +75,10 @@ public class UslugaService {
 				.toList();
 	}
 
-	/** Pun oblik jedne aktivne usluge. */
+	/** Pun oblik jedne aktivne i odobrene usluge; ostale su za javnost 404. */
 	public UslugaDto detalj(String slug) {
 		Usluga u = usluge.findBySlug(slug)
-				.filter(Usluga::isAktivna)
+				.filter(u2 -> u2.isAktivna() && u2.getStatus() == StatusUsluge.ODOBRENA)
 				.orElseThrow(() -> new ResourceNotFoundException("Usluga '" + slug + "' nije pronadjena"));
 
 		List<SlikaDto> galerija = slike.findByUslugaIdOrderByRedosledAsc(u.getId()).stream()

@@ -60,6 +60,11 @@ public class GlobalExceptionHandler {
 		return build(HttpStatus.UNAUTHORIZED, ex.getMessage());
 	}
 
+	@ExceptionHandler(ZabranjenoException.class)
+	public ResponseEntity<ApiError> handleZabranjeno(ZabranjenoException ex) {
+		return build(HttpStatus.FORBIDDEN, ex.getMessage());
+	}
+
 	@ExceptionHandler(KonfliktException.class)
 	public ResponseEntity<ApiError> handleKonflikt(KonfliktException ex) {
 		HttpStatus status = HttpStatus.CONFLICT;
