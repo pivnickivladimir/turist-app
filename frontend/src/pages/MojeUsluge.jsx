@@ -23,7 +23,7 @@ export default function MojeUsluge() {
       <div className="moje-usluge-glava">
         <div>
           <h2>Moje usluge</h2>
-          <p className="tiho mali">Nova usluga i svaka izmena idu adminu na odobrenje. Javno se vide samo objavljene.</p>
+          <p className="tiho mali">Nova usluga ide adminu na odobrenje. Izmene objavljene usluge su odmah javne.</p>
         </div>
         <Link className="dugme" to="/nalog/usluge/nova">+ Dodaj uslugu</Link>
       </div>

@@ -489,15 +489,16 @@ Samo za ulogu `PONUDJAC` (ostali: **403**).
 
 ### `/api/ja/usluge` 🔒🧭: usluge prijavljenog ponuđača
 
-Sve traži ulogu `PONUDJAC` (odobren zahtev); bez nje **403**. **Novu i izmenjenu uslugu odobrava admin**
-(dogovor tima, decembar 2026): dok je ne odobri, usluga nije javna.
+Sve traži ulogu `PONUDJAC` (odobren zahtev); bez nje **403**. **Novu uslugu odobrava admin** (dogovor tima,
+decembar 2026): dok je ne odobri, usluga nije javna. **Izmena objavljene usluge ne traži odobrenje**: odmah je javna.
 
 - `GET /api/ja/usluge`: `UslugaPonudjacaKratko[]`, sve usluge ponuđača u svim statusima, najnovije prve.
 - `GET /api/ja/usluge/{slug}`: `UslugaPonudjaca` (za formu izmene).
 - `POST /api/ja/usluge`: nova usluga, **201** i `UslugaPonudjaca` sa statusom `NA_CEKANJU`.
-- `PUT /api/ja/usluge/{slug}`: izmena (isto telo kao POST), **200** i `UslugaPonudjaca`. **Izmena vraća uslugu
-  na odobrenje** (`NA_CEKANJU`, razlog odbijanja se briše), i kad je bila odobrena: do ponovnog odobrenja nije javna.
-  Slug se ne menja.
+- `PUT /api/ja/usluge/{slug}`: izmena (isto telo kao POST), **200** i `UslugaPonudjaca`. Slug se ne menja. Status:
+  - `ODOBRENA` ostaje `ODOBRENA`: izmene su odmah javne;
+  - `ODBIJENA` ide ponovo na odobrenje (`NA_CEKANJU`, razlog odbijanja se briše);
+  - `NA_CEKANJU` i dalje čeka.
 - `DELETE /api/ja/usluge/{slug}`: brisanje (sa cenama, slikama i recenzijama), **204**.
 - Tuđa usluga: **403** („Ovo nije vaša usluga.“); nepostojeća: **404**.
 
@@ -559,7 +560,7 @@ Backend postavlja `slug`, `ponudjac` (prijavljeni korisnik) i `status`. `slike`:
 ```
 
 - `status`: `NA_CEKANJU` | `ODOBRENA` | `ODBIJENA`. `razlogOdbijanja` samo kad je odbijena.
-- `izmenjeno`: poslednje slanje (nova ili izmena); `odluceno`: kad je admin poslednji put odlučio.
+- `izmenjeno`: poslednja izmena (i objavljene usluge); `odluceno`: kad je admin poslednji put odlučio.
 - `UslugaPonudjacaKratko` (liste): `id`, `slug`, `naziv`, `kategorija`, `grad`, `ponudjac`, `kratakOpis`,
   `cene`, `slike` (samo naslovna), `status`, `razlogOdbijanja`, `izmenjeno`.
 
@@ -571,6 +572,7 @@ Backend postavlja `slug`, `ponudjac` (prijavljeni korisnik) i `status`. `slike`:
 - `POST /api/admin/usluge/{slug}/odobri`: **200**, usluga postaje javna.
 - `POST /api/admin/usluge/{slug}/odbij` sa `{ "razlog": "..." }` (obavezan, do 500 znakova): **200**. Ponuđač vidi
   razlog, ispravi uslugu i ona ponovo čeka odobrenje.
+- Admin ne odobrava izmene već objavljenih usluga (dogovor tima); one su odmah javne.
 - Odluka o usluzi koja nije `NA_CEKANJU`: **409** („Usluga je već rešena.“).
 
 Usluge koje su postojale pre ovog pravila (demo podaci) su odobrene.

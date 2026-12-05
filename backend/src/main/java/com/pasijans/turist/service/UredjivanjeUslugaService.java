@@ -45,7 +45,9 @@ import com.pasijans.turist.util.Slug;
 /**
  * Usluge ponudjaca (docs/API.md, "/api/ja/usluge") i odobravanje usluga (admin, "/api/admin/usluge").
  * <p>
- * Nova i izmenjena usluga dobija status NA_CEKANJU i nije javna dok je admin ne odobri. Ponudjac menja i brise
+ * Nova usluga dobija status NA_CEKANJU i nije javna dok je admin ne odobri. Izmena objavljene usluge ne trazi
+ * odobrenje (dogovor tima): usluga ostaje javna sa novim podacima. Izmena odbijene ponovo je salje na odobrenje.
+ * Ponudjac menja i brise
  * samo svoje usluge (tudja: 403). Fotografije se za sada ne otpremaju; nova usluga nema slika.
  */
 @Service
@@ -90,15 +92,22 @@ public class UredjivanjeUslugaService {
 		u.setPonudjac(p);
 		u.setSlug(Slug.jedinstven(z.naziv(), "usluga", usluge::existsBySlug));
 		popuni(u, z);
+		posaljiNaOdobrenje(u);
 		usluge.save(u);
 		return dto(u);
 	}
 
-	/** Izmena vraca uslugu na odobrenje: dok je admin ne odobri ponovo, nije javna. Slug se ne menja. */
+	/**
+	 * Izmena. Objavljena usluga ostaje objavljena (izmene su odmah javne); odbijena ide ponovo na odobrenje,
+	 * a ona koja ceka i dalje ceka. Slug se ne menja.
+	 */
 	@Transactional
 	public UslugaPonudjacaDto izmeni(Long korisnikId, String slug, UslugaZahtev z) {
 		Usluga u = svoja(korisnikId, slug);
 		popuni(u, z);
+		if (u.getStatus() != StatusUsluge.ODOBRENA) {
+			posaljiNaOdobrenje(u);
+		}
 		usluge.flush(); // da greske iz baze stignu pre odgovora
 		return dto(u);
 	}
@@ -174,7 +183,7 @@ public class UredjivanjeUslugaService {
 		return u;
 	}
 
-	/** Prepisuje polja iz forme i vraca uslugu na odobrenje. Sve provere su pre bilo kakve izmene. */
+	/** Prepisuje polja iz forme. Sve provere su pre bilo kakve izmene. Status ne menja. */
 	private void popuni(Usluga u, UslugaZahtev z) {
 		Map<String, String> greske = new LinkedHashMap<>();
 		Kategorija kategorija = kategorije.findBySlug(z.kategorija().trim()).orElse(null);
@@ -211,8 +220,11 @@ public class UredjivanjeUslugaService {
 			u.dodajCenu(s);
 		});
 
-		u.setStatus(StatusUsluge.NA_CEKANJU);
 		u.setUpdatedAt(Instant.now()); // i kad se menjaju samo cene (druga tabela), izmena se vidi
+	}
+
+	private static void posaljiNaOdobrenje(Usluga u) {
+		u.setStatus(StatusUsluge.NA_CEKANJU);
 		u.setRazlogOdbijanja(null);
 		u.setOdluceno(null);
 	}

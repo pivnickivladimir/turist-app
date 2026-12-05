@@ -17,7 +17,7 @@ Korisnici komuniciraju na **srpskom (latinica)**. Odgovaraj na srpskom, radi kor
 Spring Boot **4.2**, Java 25, Hibernate 7, Jackson **3** (paket `tools.jackson.*`, ne `com.fasterxml.jackson.databind`; bean je `JsonMapper`), Lombok. Paket `com.pasijans.turist`:
 
 - `entity/`: `BaseEntity` (`id`, `createdAt`, `updatedAt`; `createdAt` se ne prepisuje ako je već postavljen) i `Grad`, `Kategorija`, `Korisnik`, `Ponudjac`, `Usluga`, `Trajanje` (`@Embeddable`, kolone u tabeli `usluga`), `CenovniStepen`, `Slika`, `Recenzija`, `ZahtevPonudjaca`, `DokumentZahteva`. Enum-i u `entity/enums/`: `Uloga` (`TURISTA`/`PONUDJAC`/`ADMIN`), `StatusZahteva`, `TipDokumenta`, `JedinicaTrajanja` (`SAT`/`DAN`/`NOC`), `JedinicaCene` (`OSOBA`/`GRUPA`/`NOC`), `StatusUsluge` (`NA_CEKANJU`/`ODOBRENA`/`ODBIJENA`).
-  - `Usluga.status`: novu i izmenjenu uslugu odobrava admin; javno (`pretraga`, detalj) se vide samo `ODOBRENA` i `aktivna`. Kolona sme biti `null` samo za stare usluge, `config/PripremaUsluga` ih pri pokretanju postavlja na `ODOBRENA`.
+  - `Usluga.status`: novu uslugu odobrava admin (izmena objavljene ne traži odobrenje, izmena odbijene je ponovo šalje); javno (`pretraga`, detalj) se vide samo `ODOBRENA` i `aktivna`. Kolona sme biti `null` samo za stare usluge, `config/PripremaUsluga` ih pri pokretanju postavlja na `ODOBRENA`.
   - `Korisnik.uloge` je **skup** (`@ElementCollection` EAGER, tabela `korisnik_uloga`); `korisnik.ima(Uloga)`, `dodajUlogu(...)`.
   - Gradovi, kategorije, ponuđači i usluge imaju jedinstven `slug` (za URL), a veze u bazi idu preko `id`.
   - `Ponudjac.korisnik` i `Recenzija.korisnik` smeju biti `null` (demo podaci nemaju naloge).
@@ -79,11 +79,11 @@ Bez pokrenutog backenda frontend prikazuje poruku „Server trenutno ne odgovara
 
 - Nalog (grana `nalog`, napravljena na `kategorije`): `Korisnik.prezime` i `telefon` (stari nalozi imaju `prezime = null`, `punoIme()`), registracija sa imenom, prezimenom i telefonom, `PUT /api/auth/ja` (profil), `PUT /api/auth/ja/lozinka`, `clanOd`. Frontend: stranica `/nalog` ("Moj nalog" u meniju) sa tabom Profil; tabovi Omiljene i Rezervacije su "uskoro".
 
-- Moje usluge (grana `moje-usluge`, napravljena na `nalog`): ponuđač dodaje, menja i briše svoje usluge (`/nalog/usluge`, forma sa cenovnim stepenima), admin odobrava ili odbija (`/admin/usluge`). Izmena vraća uslugu na odobrenje. Provereno `curl`-om (`proba-usluga.sh` tok: 401/403/404/409, validacija, preklapanje i rupe u stepenima) i u pretraživaču (dodavanje, izmena, odobrenje, javna stranica, brisanje).
+- Moje usluge (grana `moje-usluge`, napravljena na `nalog`): ponuđač dodaje, menja i briše svoje usluge (`/nalog/usluge`, forma sa cenovnim stepenima), admin odobrava ili odbija novu uslugu (`/admin/usluge`). Izmena objavljene usluge je odmah javna, bez odobrenja. Provereno `curl`-om (`proba-usluga.sh` tok: 401/403/404/409, validacija, preklapanje i rupe u stepenima) i u pretraživaču (dodavanje, izmena, odobrenje, javna stranica, brisanje).
 
 **Dogovor tima, decembar 2026** (upisano i u `docs/API.md`):
 - Kategorije: priroda, znamenitosti, sport i rekreacija. **Nema smeštaja.**
-- **Novu uslugu odobrava admin** (javne liste vraćaju samo odobrene).
+- **Novu uslugu odobrava admin** (javne liste vraćaju samo odobrene). **Izmene objavljene usluge ne odobrava**: odmah su javne.
 - **Rezervacije se plaćaju karticom preko platforme** (ne na licu mesta). Treba izabrati platni servis i otvoriti nalog trgovca (pitanje za tim).
 - **Plaćena promocija**: u listi 990 RSD / 7 dana, 2.990 RSD / 30 dana (najviše 5 po kategoriji u gradu); u gradu, blok „Preporučeno“, 2.490 / 7.990 RSD (Beograd, Novi Sad, Niš 9.990 RSD za 30 dana), najviše 3 po gradu. Oznaka „Promovisano“, poseban red na vrhu van sortiranja, nasumičan redosled. Faza 1: admin uključuje posle ručne uplate; faza 2: kartica.
 
@@ -108,7 +108,6 @@ Bez pokrenutog backenda frontend prikazuje poruku „Server trenutno ne odgovara
 
 **Otvorena pitanja:**
 - **Platni servis za kartice** (rezervacije, kasnije promocija): izbor servisa i nalog trgovca.
-- **Izmena objavljene usluge** je sada vraća na odobrenje (nije javna dok admin ne odobri). Ako tim želi da stara verzija ostane javna dok nova čeka, to je posebna izmena (nacrt izmene uz uslugu).
 - **Fotografije usluga**: otpremanje je posebna celina (može da iskoristi način kao `SkladisteDokumenata`, ali u javnom folderu).
 - Tekst ugovora (`resources/ugovor/ugovor-ponudjaca-1.txt`) je nacrt; izmena = nov fajl sa novom verzijom.
 - Tekstovi na frontendu još pominju „domaćine“ (`SveUsluge`, `Pocetna`, `Usluge.jsx`); srediti uz sledeću izmenu tih stranica.

@@ -167,7 +167,13 @@ function Forma({ slug, pocetno, status }) {
       else await novaUsluga(telo)
       ocistiKes(['/usluge', '/ponudjaci'])
       navigate('/nalog/usluge', {
-        state: { poruka: slug ? 'Izmene su sačuvane. Usluga čeka odobrenje admina.' : 'Usluga je poslata adminu na odobrenje.' },
+        state: {
+          poruka: !slug
+            ? 'Usluga je poslata adminu na odobrenje.'
+            : status === 'ODOBRENA'
+              ? 'Izmene su sačuvane i odmah su javne.'
+              : 'Izmene su sačuvane. Usluga čeka odobrenje admina.',
+        },
       })
     } catch (g) {
       setSalje(false)
@@ -185,9 +191,8 @@ function Forma({ slug, pocetno, status }) {
           <h2>{slug ? 'Izmena usluge' : 'Nova usluga'}</h2>
         </div>
       </div>
-      {status === 'ODOBRENA' && (
-        <p className="nalog-obavestenje">Usluga je sada objavljena. Posle izmene ponovo ide na odobrenje i do tada nije javna.</p>
-      )}
+      {status === 'ODOBRENA' && <p className="tiho mali">Usluga je objavljena; izmene su odmah javne.</p>}
+      {status === 'ODBIJENA' && <p className="nalog-obavestenje">Posle izmene usluga ponovo ide adminu na odobrenje.</p>}
 
       <section className="admin-kartica nalog-forma">
         <h3>Osnovno</h3>
@@ -266,7 +271,7 @@ function Forma({ slug, pocetno, status }) {
       {opstaGreska && <p className="forma-greska" role="alert">{opstaGreska}</p>}
       <div className="nalog-forma-dno">
         <button className="dugme" type="submit" disabled={salje}>
-          {salje ? 'Čuvanje…' : slug ? 'Sačuvaj i pošalji na odobrenje' : 'Pošalji na odobrenje'}
+          {salje ? 'Čuvanje…' : status === 'ODOBRENA' ? 'Sačuvaj izmene' : slug ? 'Sačuvaj i pošalji na odobrenje' : 'Pošalji na odobrenje'}
         </button>
         <Link className="dugme dugme-sporedno" to="/nalog/usluge">Otkaži</Link>
       </div>
