@@ -18,6 +18,7 @@ const PUTANJE = {
   usluge: (filter = {}) => `/usluge${upit(filter)}`,
   usluga: (slug) => `/usluge/${encodeURIComponent(slug)}`,
   ponudjac: (slug) => `/ponudjaci/${encodeURIComponent(slug)}`,
+  ugovor: () => '/ugovor-ponudjaca',
 }
 
 // ---------- Async funkcije (za kod van komponenti) ----------
@@ -59,6 +60,8 @@ export const useKategorije = () => useApi(PUTANJE.kategorije())
 export const useUsluge = (filter = {}) => useApi(filter === null ? null : PUTANJE.usluge(filter))
 export const useUsluga = (slug) => useApi(slug ? PUTANJE.usluga(slug) : null)
 export const usePonudjac = (slug) => useApi(slug ? PUTANJE.ponudjac(slug) : null)
+// Ugovor koji davalac usluga prihvata uz zahtev: { verzija, naslov, pasusi }.
+export const useUgovor = () => useApi(PUTANJE.ugovor())
 
 // Pretraga po slug-u u već učitanoj listi (gradovi i kategorije se učitaju jednom, pa ne treba novi zahtev).
 export function useGrad(slug) {

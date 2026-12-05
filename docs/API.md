@@ -39,11 +39,18 @@ ponuđača, `/api/ja/*`) su dogovoreni, ali ih backend još nije napravio.
 | POST | `/api/auth/registracija` | `Prijava` | registracija |
 | POST | `/api/auth/prijava` | `Prijava` | prijava |
 | GET | `/api/auth/ja` 🔒 | `Korisnik` | provera prijave pri otvaranju sajta |
-| POST, PUT | `/api/ja/ponudjac` 🔒 | `Ponudjac` | „Postani ponuđač“, izmena profila (🆕) |
+| GET | `/api/ugovor-ponudjaca` | `Ugovor` | tekst ugovora u formi „Postani davalac usluga“ |
+| GET, POST | `/api/ja/zahtev-ponudjaca` 🔒 | `ZahtevPonudjaca` | „Postani davalac usluga“: slanje zahteva i njegov status |
+| GET | `/api/admin/zahtevi` 🔒👑 | `ZahtevPonudjacaKratko[]` | admin: lista zahteva |
+| GET | `/api/admin/zahtevi/{id}` 🔒👑 | `ZahtevPonudjaca` | admin: detalj zahteva |
+| GET | `/api/admin/zahtevi/{id}/dokumenti/{dokumentId}` 🔒👑 | fajl | admin: otvaranje dokumenta |
+| POST | `/api/admin/zahtevi/{id}/odobri`, `/odbij` 🔒👑 | `ZahtevPonudjaca` | admin: odluka |
+| PUT | `/api/ja/ponudjac` 🔒 | `Ponudjac` | izmena profila ponuđača (🆕) |
 | GET, POST | `/api/ja/usluge` 🔒 | `UslugaKratko[]`, `Usluga` | moje usluge, dodavanje usluge (🆕) |
 | PUT, DELETE | `/api/ja/usluge/{slug}` 🔒 | `Usluga`, — | izmena i brisanje svoje usluge (🆕) |
 
-🔒 = traži prijavu (JWT token, vidi „Nalozi i prijava“ ispod). Sve ostalo je javno.
+🔒 = traži prijavu (JWT token, vidi „Nalozi i prijava“ ispod). 👑 = samo uloga `ADMIN` (ostali dobijaju **403**).
+Sve ostalo je javno.
 
 Parametri za `GET /api/usluge` (svi opcioni, mogu se kombinovati):
 
@@ -240,20 +247,26 @@ a `licenca` i `izvor` mogu biti `null`.
 
 ## Nalozi i prijava
 
-> **Status:** `/api/auth/registracija`, `/api/auth/prijava` i `/api/auth/ja` su napravljeni i frontend ih
-> koristi (demo režim je uklonjen). `/api/ja/ponudjac` i `/api/ja/usluge` (🆕) backend još nije napravio.
+> **Status:** prijava (`/api/auth/*`), zahtev ponuđača (`/api/ja/zahtev-ponudjaca`) i odluka admina
+> (`/api/admin/zahtevi`) su napravljeni i frontend ih koristi. `PUT /api/ja/ponudjac` i `/api/ja/usluge` (🆕)
+> backend još nije napravio.
 
 ### Dogovor tima
 
 1. **Svako se registruje kao korisnik (turista).** Pri registraciji se ne bira uloga.
-2. **Svaki korisnik može da postane i ponuđač**: popuni profil ponuđača („Postani ponuđač“),
-   a zatim dodaje svoje usluge. Isti nalog je i turista i ponuđač; turista ostaje sve što je bio.
-3. Profil ponuđača (`Ponudjac`) je vezan za nalog (`Ponudjac.korisnik`, već postoji u bazi), a usluge
-   za profil ponuđača. Korisnik menja i briše **samo svoje** usluge.
-4. **Prijava preko JWT tokena.**
+2. **Svaki korisnik može da aplicira da postane davalac usluga (ponuđač)**: popuni formu, priloži dokumente
+   i prihvati ugovor. **Admin odobrava ili odbija** zahtev. Posle odobrenja korisnik dobija ulogu `PONUDJAC`
+   i javni profil, a turista ostaje sve što je bio (isti nalog i putuje i nudi usluge).
+3. **Posle odluke (odobren ili odbijen) dokumenti se brišu.** Trajno ostaje zapis o prihvatanju ugovora
+   (verzija, vreme, IP adresa, nalog) i ko je i kada odlučio.
+4. Profil ponuđača (`Ponudjac`) je vezan za nalog (`Ponudjac.korisnik`), a usluge za profil ponuđača.
+   Korisnik menja i briše **samo svoje** usluge.
+5. **Prijava preko JWT tokena.**
 
-Posledica za model: ponuđač se prepoznaje po tome **da li nalog ima profil ponuđača**, ne po enum-u.
-`Korisnik.uloga` je samo `TURISTA` ili `ADMIN`; vrednost `PONUDJAC` je uklonjena iz backenda.
+**Uloge su skup:** `uloge` je npr. `["TURISTA"]`, `["TURISTA", "PONUDJAC"]` ili `["TURISTA", "ADMIN"]`.
+Svako ima `TURISTA`; `PONUDJAC` se dodaje odobrenjem zahteva; `ADMIN` dobija nalog čiji je email zadat
+promenljivom okruženja `ADMIN_EMAIL` na backendu (pri pokretanju ili pri registraciji). Uloge se na backendu
+čitaju iz baze pri svakom zahtevu, pa nova uloga važi odmah, bez ponovne prijave.
 
 ### JWT
 
@@ -276,15 +289,17 @@ Trenutno prijavljeni korisnik (`GET /api/auth/ja`, i deo odgovora prijave i regi
   "id": 7,
   "ime": "Jelena Petrović",
   "email": "jelena@primer.rs",
-  "uloga": "TURISTA",
-  "ponudjac": null
+  "uloge": ["TURISTA"],
+  "ponudjac": null,
+  "zahtevPonudjaca": null
 }
 ```
 
 | Polje | Tip | Napomena |
 |---|---|---|
-| `uloga` | `"TURISTA"` \| `"ADMIN"` | |
-| `ponudjac` | string \| null | **slug profila ponuđača**, ili `null` ako korisnik još nije ponuđač. Po ovom polju frontend zna da li da prikaže panel ponuđača. |
+| `uloge` | niz od `"TURISTA"`, `"PONUDJAC"`, `"ADMIN"` | uvek sadrži `"TURISTA"`; redosled kao ovde |
+| `ponudjac` | string \| null | **slug profila ponuđača**, ili `null` ako korisnik još nije ponuđač (link „Moj javni profil“). |
+| `zahtevPonudjaca` | `"NA_CEKANJU"` \| `"ODOBREN"` \| `"ODBIJEN"` \| null | status **poslednjeg** zahteva, ili `null` ako ga nikad nije poslao. |
 
 Lozinka (ni heš) se **nikad** ne vraća.
 
@@ -297,7 +312,7 @@ Lozinka (ni heš) se **nikad** ne vraća.
 Odgovor **201**, oblik `Prijava`:
 
 ```json
-{ "token": "eyJhbGciOi...", "korisnik": { "id": 7, "ime": "Jelena Petrović", "email": "jelena@primer.rs", "uloga": "TURISTA", "ponudjac": null } }
+{ "token": "eyJhbGciOi...", "korisnik": { "id": 7, "ime": "Jelena Petrović", "email": "jelena@primer.rs", "uloge": ["TURISTA"], "ponudjac": null, "zahtevPonudjaca": null } }
 ```
 
 Validacija (**400**, poruke u `fieldErrors`, ključ = naziv polja):
@@ -321,9 +336,33 @@ sa porukom „Pogrešan email ili lozinka.“ (ista poruka za oba slučaja, da s
 
 Vraća `Korisnik`. Frontend ga poziva pri otvaranju sajta da proveri da li je sačuvani token još važeći.
 
-### `POST /api/ja/ponudjac` 🔒: „Postani ponuđač“
+---
 
-Pravi profil ponuđača za prijavljenog korisnika.
+## Zahtev ponuđača (postani davalac usluga)
+
+Korisnik aplicira, admin odlučuje. Profil ponuđača **ne pravi korisnik sam**: pravi ga backend kad admin odobri.
+
+### `GET /api/ugovor-ponudjaca`: ugovor (javno)
+
+```json
+{ "verzija": "1", "naslov": "Ugovor o pružanju usluga preko platforme Turistički vodič Srbije", "pasusi": ["1. Ovaj ugovor...", "2. ..."] }
+```
+
+Tekst je u `backend/src/main/resources/ugovor/ugovor-ponudjaca-<verzija>.txt`. Kad se ugovor menja, dodaje se
+**novi fajl sa novom verzijom** (stari se ne menja), da uz svaki zahtev ostane tačno onaj tekst koji je prihvaćen.
+
+### `POST /api/ja/zahtev-ponudjaca` 🔒: slanje zahteva
+
+`multipart/form-data` sa delovima:
+
+| Deo | Sadržaj |
+|---|---|
+| `podaci` | JSON (`Content-Type: application/json`), vidi ispod |
+| `licnaKarta` | fajl, obavezan |
+| `uverenje` | fajl, uverenje o nekažnjavanju, obavezno |
+| `izvodApr` | fajl, izvod iz APR-a; obavezan **samo** za pravno lice (za fizičko lice se ignoriše) |
+
+Fajlovi: **PDF, JPG ili PNG** (proverava se po sadržaju fajla, ne po imenu), najviše **10 MB** po fajlu.
 
 ```json
 {
@@ -331,23 +370,90 @@ Pravi profil ponuđača za prijavljenog korisnika.
   "grad": "novi-sad",
   "uloga": "Licencirana turistička vodičkinja",
   "opis": "Rođena Novosađanka, vodim ture po Petrovaradinu i starom gradu.",
-  "jezici": ["srpski", "engleski"]
+  "jezici": ["srpski", "engleski"],
+  "pravnoLice": false,
+  "nazivFirme": null,
+  "pib": null,
+  "maticniBroj": null,
+  "uverenjeIzdato": "2026-11-20",
+  "ugovorVerzija": "1",
+  "ugovorPrihvacen": true
 }
 ```
 
-- `ime`: ime za prikaz na profilu (može se razlikovati od imena naloga, npr. „Ana i Dejan“);
-- `grad`: slug grada; `uloga`: slobodan tekst (prikazuje se ispod imena); `jezici`: bar jedan.
-- Backend sam postavlja `slug` (iz `ime`, jedinstven), `clanOd` (tekuća godina), `verifikovan: false`
-  i `boja` (nasumično iz palete).
+- `ime` (2–100), `grad` (slug), `opis` (do 2000), `jezici` (1–10): podaci za javni profil; `uloga` (zanimanje) nije obavezna.
+- `pravnoLice: true` traži `nazivFirme`, `pib` (tačno 9 cifara), `maticniBroj` (tačno 8 cifara) i fajl `izvodApr`.
+- `uverenjeIzdato`: datum izdavanja uverenja, ne u budućnosti i **ne starije od 6 meseci**.
+- `ugovorVerzija` mora biti trenutna verzija iz `GET /api/ugovor-ponudjaca`, a `ugovorPrihvacen` mora biti `true`.
+  Backend beleži vreme prihvatanja i IP adresu.
 
-Odgovor **201**: ceo `Ponudjac` (kao `GET /api/ponudjaci/{slug}`). Ako korisnik već ima profil: **409**.
-`GET /api/auth/ja` posle toga vraća `ponudjac` sa slug-om.
+Odgovori:
+- **201** i `ZahtevPonudjaca` (status `NA_CEKANJU`);
+- **400** sa `fieldErrors` (ključevi su nazivi polja ili delova: `grad`, `pib`, `licnaKarta`, `uverenje`,
+  `izvodApr`, `uverenjeIzdato`, `ugovorPrihvacen`...). Prvo se proveravaju anotacije polja, pa tek onda fajlovi i
+  zavisna polja, zato frontend sam označava i fajlove koji nedostaju;
+- **409** ako korisnik već ima zahtev `NA_CEKANJU` („Već imate zahtev koji čeka odobrenje.“) ili je već ponuđač
+  („Već ste davalac usluga.“). Posle **odbijenog** zahteva može se poslati nov.
 
-`PUT /api/ja/ponudjac` 🔒 menja profil (isto telo), vraća **200** i `Ponudjac`. Slug se ne menja.
+### `GET /api/ja/zahtev-ponudjaca` 🔒: moj poslednji zahtev
+
+**200** i `ZahtevPonudjaca`, ili **204** (bez tela) ako korisnik nikad nije poslao zahtev.
+
+### `ZahtevPonudjaca`
+
+```json
+{
+  "id": 3,
+  "status": "NA_CEKANJU",
+  "ime": "Jelena P.",
+  "grad": "novi-sad",
+  "uloga": "Licencirana turistička vodičkinja",
+  "opis": "...",
+  "jezici": ["srpski", "engleski"],
+  "pravnoLice": false,
+  "nazivFirme": null,
+  "pib": null,
+  "maticniBroj": null,
+  "uverenjeIzdato": "2026-11-20",
+  "ugovorVerzija": "1",
+  "ugovorPrihvacen": "2026-12-05T16:56:21Z",
+  "poslato": "2026-12-05T16:56:21Z",
+  "odluceno": null,
+  "razlogOdbijanja": null,
+  "korisnik": { "id": 9, "ime": "Jelena", "email": "jelena@primer.rs" },
+  "dokumenti": [
+    { "id": 7, "tip": "LICNA_KARTA", "naziv": "lk.pdf", "vrsta": "application/pdf", "velicina": 45 },
+    { "id": 8, "tip": "UVERENJE_O_NEKAZNJAVANJU", "naziv": "uverenje.png", "vrsta": "image/png", "velicina": 18 }
+  ]
+}
+```
+
+- `status`: `NA_CEKANJU` | `ODOBREN` | `ODBIJEN`; `tip` dokumenta: `LICNA_KARTA` | `UVERENJE_O_NEKAZNJAVANJU` | `IZVOD_APR`.
+- Posle odluke `dokumenti` je **prazan niz** (fajlovi su obrisani), a `odluceno` je vreme odluke.
+- `ZahtevPonudjacaKratko` (lista za admina): `id`, `status`, `ime`, `grad`, `pravnoLice`, `korisnik`, `poslato`, `odluceno`.
+
+### Admin 🔒👑
+
+- `GET /api/admin/zahtevi?status=NA_CEKANJU` (ili `ODOBREN`, `ODBIJEN`; bez parametra svi): `ZahtevPonudjacaKratko[]`, najnoviji prvi.
+- `GET /api/admin/zahtevi/{id}`: `ZahtevPonudjaca`; nepostojeći: **404**.
+- `GET /api/admin/zahtevi/{id}/dokumenti/{dokumentId}`: sam fajl (`Content-Type` po vrsti, `Content-Disposition: inline`,
+  `Cache-Control: no-store`). Dokumenti **nemaju javni link**: frontend ih preuzima sa tokenom i otvara kao blob.
+  Obrisan ili nepostojeći dokument: **404**.
+- `POST /api/admin/zahtevi/{id}/odobri` (bez tela): **200** i `ZahtevPonudjaca` (`ODOBREN`). Backend pravi javni
+  profil ponuđača iz podataka zahteva (`slug` iz imena, jedinstven; `verifikovan: true`; `boja` nasumično iz palete),
+  dodaje korisniku ulogu `PONUDJAC` i briše dokumente.
+- `POST /api/admin/zahtevi/{id}/odbij` sa `{ "razlog": "..." }` (obavezan, do 500 znakova): **200** i `ZahtevPonudjaca`
+  (`ODBIJEN`, `razlogOdbijanja`). Dokumenti se brišu; korisnik vidi razlog i može da pošalje nov zahtev.
+- Odluka o zahtevu koji nije `NA_CEKANJU`: **409** („Zahtev je već rešen.“).
+
+### `PUT /api/ja/ponudjac` 🔒 (🆕): izmena profila ponuđača
+
+Menja javni profil (`ime`, `grad`, `uloga`, `opis`, `jezici`), vraća **200** i `Ponudjac`. Slug se ne menja.
+Samo za ulogu `PONUDJAC` (ostali: **403**).
 
 ### `/api/ja/usluge` 🔒: usluge prijavljenog ponuđača
 
-Sve traži da korisnik ima profil ponuđača; bez njega **403** („Prvo popunite profil ponuđača.“).
+Sve traži ulogu `PONUDJAC` (odobren zahtev); bez nje **403**.
 
 - `GET /api/ja/usluge`: `UslugaKratko[]` svih usluga tog ponuđača.
 - `POST /api/ja/usluge`: nova usluga, odgovor **201** i pun oblik `Usluga`.
@@ -391,6 +497,6 @@ Telo za POST i PUT (polja kao u punom obliku usluge, bez onih koje računa ili p
 - Kontakt sa ponuđačem i rezervacije (na frontendu je sada dugme koje prikazuje „uskoro“).
 - Pisanje recenzija.
 - Postavljanje fotografija (za usluge i, eventualno, profil).
-- Verifikacija ponuđača i administracija (uloga `ADMIN`).
+- Ostala administracija (uloga `ADMIN`): sakrivanje usluga, blokiranje naloga, dodela uloge `ADMIN` iz aplikacije.
 - Zaboravljena lozinka, potvrda emaila.
 - Paginacija i pretraga usluga po tekstu.

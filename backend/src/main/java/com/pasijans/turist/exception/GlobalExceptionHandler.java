@@ -10,6 +10,8 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import com.pasijans.turist.dto.ApiError;
 
@@ -30,6 +32,27 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(HttpMessageNotReadableException.class)
 	public ResponseEntity<ApiError> handleNeispravanJson(HttpMessageNotReadableException ex) {
 		return build(HttpStatus.BAD_REQUEST, "Telo zahteva nije ispravan JSON.");
+	}
+
+	/** Provere iz servisa, sa porukama po poljima. */
+	@ExceptionHandler(ValidacijaException.class)
+	public ResponseEntity<ApiError> handleValidacija(ValidacijaException ex) {
+		HttpStatus status = HttpStatus.BAD_REQUEST;
+		return ResponseEntity.status(status)
+				.body(new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), ex.getMessage(),
+						ex.getPolja()));
+	}
+
+	/** Fajl veci od spring.servlet.multipart.max-file-size (10 MB). */
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ApiError> handlePrevelikFajl(MaxUploadSizeExceededException ex) {
+		return build(HttpStatus.BAD_REQUEST, "Fajl je prevelik. Najveća dozvoljena veličina je 10 MB po fajlu.");
+	}
+
+	/** Nedostaje obavezan deo multipart zahteva (npr. "podaci"). */
+	@ExceptionHandler(MissingServletRequestPartException.class)
+	public ResponseEntity<ApiError> handleNedostajeDeo(MissingServletRequestPartException ex) {
+		return build(HttpStatus.BAD_REQUEST, "Nedostaje deo zahteva: " + ex.getRequestPartName() + ".");
 	}
 
 	@ExceptionHandler(NeovlascenException.class)

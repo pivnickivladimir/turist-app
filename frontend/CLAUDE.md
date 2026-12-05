@@ -32,21 +32,26 @@ src/
   main.jsx                BrowserRouter + ValutaProvider
   index.css               SVI stilovi; CSS promenljive u :root (--plava, --crvena, --pozadina, --ease...)
   api/
-    klijent.js            fetch na /api (ili VITE_API_URL), ApiGreska(status, poruka), keš odgovora u memoriji
+    klijent.js            fetch na /api (ili VITE_API_URL), ApiGreska(status, poruka, polja), keš u memoriji;
+                          zahtev(putanja, { metod, telo: objekat ili FormData, kao: "json" | "blob" }), ocistiKes(prefiksi)
     index.js              getGradovi/getUsluge/... i hookovi useGradovi, useKategorije, useUsluge(filter),
                           useUsluga(slug), usePonudjac(slug), useGrad(slug), useKategorija(id)
                           -> { status: 'ucitavanje' | 'ok' | 'greska' | 'idle', podaci, greska }
     auth.js               registracija, prijava, ja (POST /api/auth/registracija, /prijava, GET /api/auth/ja)
+    zahtevPonudjaca.js    zahtev za davaoca usluga (multipart FormData) i admin: lista, detalj, dokument (blob), odobri, odbij
     token.js              JWT u localStorage; klijent.js ga šalje kao Authorization: Bearer
   nalog/
-    NalogContext.jsx      useNalog(): korisnik, status (provera|gost|prijavljen), jePonudjac, prijavi, registruj, odjavi
-    NalogMeni.jsx         desno u zaglavlju: "Prijava" ili avatar + padajući meni (uloge, javni profil, odjava)
+    NalogContext.jsx      useNalog(): korisnik (uloge, ponudjac, zahtevPonudjaca), status, jePonudjac, jeAdmin, prijavi, registruj, odjavi, osvezi
+    NalogMeni.jsx         desno u zaglavlju: "Prijava" ili avatar + meni (uloge, javni profil ili "Postani davalac usluga", admin zahtevi, odjava)
+    ZasticenaRuta.jsx     <ZasticenaRuta uloga="ADMIN">: gost ide na /prijava (state.od), bez uloge "Nemate pristup"
   pages/
     Prijava.jsx           "/prijava" i "/registracija" (prop registracija); posle prijave vraća na location.state.od
     Pocetna.jsx           "/" i "/grad/:slug": mapa, plutajući panel, opis grada, spisak gradova, SveUsluge
     Usluge.jsx            "/usluge/:slug": hero slika grada sa fade-om, filteri po kategoriji, sortiranje
     Usluga.jsx            "/usluga/:slug": galerija, ponuđač, opis, uključeno, recenzije, KutijaCene
     Ponudjac.jsx          "/ponudjac/:slug": profil ponuđača i njegove usluge
+    PostaniPonudjac.jsx   "/postani-ponudjac": forma zahteva (profil, fizičko/pravno lice, dokumenti, ugovor) ili status zahteva
+    AdminZahtevi.jsx      "/admin/zahtevi" (lista po statusu) i "/admin/zahtevi/:id" (podaci, dokumenti, odobri/odbij)
   components/
     MapaSrbije.jsx        Leaflet mapa, HTML (divIcon) markeri, Kamera (flyTo sa pomerajem zbog panela)
     Pretraga.jsx          pretraga gradova (normalizacija dijakritika)
@@ -54,7 +59,7 @@ src/
     KarticaUsluge.jsx     kartica za pregled (props: prikaziGrad, animacija)
     SveUsluge.jsx         sekcija svih usluga na početnoj (3/2/1 kolona)
     Otkrij.jsx            animacija pojavljivanja pri skrolovanju (IntersectionObserver)
-    Polje.jsx             polje forme sa oznakom i greškom (greške iz ApiGreska.polja = fieldErrors)
+    Polje.jsx             polje forme sa oznakom i greškom (ApiGreska.polja = fieldErrors); kao="textarea" ili "select"
     Stanje.jsx            Ucitavanje (skelet), Greska (404 -> "nije pronađen", ostalo -> "Pokušaj ponovo"), StanjeStranice
     Galerija.jsx, Lightbox.jsx, KutijaCene.jsx, Recenzije.jsx, Ocena.jsx, Avatar.jsx
   utils/
@@ -62,6 +67,7 @@ src/
     useWikiOpis.js        REST API sr.wikipedia (page/summary), keš u memoriji
     latinica.js           ćirilica -> latinica (Wikipedia ne vraća latinicu pouzdano)
     pretraga.js           normalizacija teksta za pretragu
+    datum.js              datum(iso, saVremenom) za prikaz (sr-Latn-RS)
   valuta/
     ValutaContext.jsx     izabrana valuta (localStorage), kursevi, formatCena(iznosRsd)
     kursevi.js            open.er-api.com/v6/latest/RSD (bez ključa), keš 12h, rezervni kursevi
@@ -75,7 +81,7 @@ Oblik svih odgovora je u `../docs/API.md` i to je jedini izvor istine. Podaci se
 - U usluzi je `ponudjac` **ugnežđen objekat**: u listi kratak (slug, ime, boja, verifikovan), u detalju ceo, sa `ocena`. Avatar se pravi od inicijala, bez fotografija ljudi.
 - `ocena: { prosek, broj }` računa backend, za usluge i ponuđače. Cene po broju ljudi računa frontend (`utils/usluge.js`), a iznosi su u **RSD**.
 - Kategorije (**nisu konačne**, tim još odlučuje) stižu sa `/api/kategorije`, pa se filteri i oznake prave iz njih.
-- **Nalozi (dogovor tima):** svako se registruje kao turista, bez biranja uloge. Svaki korisnik može da postane i ponuđač tako što popuni profil ponuđača, pa dodaje svoje usluge. Ponuđač = `korisnik.ponudjac !== null` (slug profila), ne posebna uloga. Prijava je JWT. Detalji: „Nalozi i prijava“ u `../docs/API.md`.
+- **Nalozi (dogovor tima):** svako se registruje kao turista. Korisnik aplicira da postane davalac usluga (`/postani-ponudjac`), admin odobrava (`/admin/zahtevi`), pa dobija ulogu `PONUDJAC`. Uloge su skup `korisnik.uloge`; ponuđač = `jePonudjac` (uloga `PONUDJAC`), slug profila je `korisnik.ponudjac`. Prijava je JWT. Detalji: „Nalozi i prijava“ i „Zahtev ponuđača“ u `../docs/API.md`.
 
 Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u podnožju. Fotografije su prave, sa Wikimedia Commons-a (slobodne licence), a autor i licenca se prikazuju u Lightbox-u.
 
@@ -90,6 +96,7 @@ Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u 
 
 - **Markeri moraju biti HTML (`L.divIcon`), ne SVG `CircleMarker`.** Leaflet tokom zumiranja uvećava SVG sloj, pa tačka „preplavi“ celu mapu.
 - **Ne stavljaj `overflow: hidden` na `.panel-kartica`**: seče padajuću listu pretrage.
+- **Admin otvara dokument kao blob u novoj kartici** (`window.open` odmah u kliku, pa `location = blob URL`); ako je novi prozor blokiran, dokument se preuzima kao fajl. Ugrađeni pregledač u Claude aplikaciji ne otvara iskačuće prozore iz automatskih klikova, pa to proveri ručno u Chrome-u.
 - **Elementi sa CSS animacijom transform-a postaju containing block za `position: fixed`.** Zato je Lightbox renderovan kroz `createPortal(..., document.body)`. Isto važi za svaki budući modal.
 - `Leaflet` postavlja inline `opacity` na marker, pa se opacity/transform animacije stavljaju na unutrašnji `.tacka`, ne na `.tacka-omot`.
 - **CARTO pločice sada traže API ključ** (vodeni žig „API KEY REQUIRED“). Koristi se `tile.openstreetmap.org` sa CSS filterom. OSM besplatne pločice nisu za komercijalni saobraćaj, pa pre produkcije treba izabrati servis (MapTiler, Stadia, CARTO sa ključem).
@@ -103,7 +110,7 @@ Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u 
 
 Stanje celog projekta, dogovor o nalozima, otvorena pitanja (nacrt/objava usluge, fotografije) i tačan sadržaj panela ponuđača: **`../CLAUDE.md`, „Stanje projekta i sledeći koraci“**.
 
-1. **Panel ponuđača** (`/panel`): sadržaj je opisan u `../CLAUDE.md`. Zaštićena ruta (gost ide na `/prijava` sa `state.od`). Pre panela: zamenska slika za uslugu bez fotografija (`Galerija`, `KarticaUsluge`).
+1. **Panel ponuđača** („Moje usluge“): sadržaj je opisan u `../CLAUDE.md`. Zaštićena ruta `<ZasticenaRuta uloga="PONUDJAC">`. Pre panela: zamenska slika za uslugu bez fotografija (`Galerija`, `KarticaUsluge`).
 2. Konačne kategorije usluga (čeka odluku tima).
 3. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
 4. Više fade prelaza između sekcija na početnoj stranici.

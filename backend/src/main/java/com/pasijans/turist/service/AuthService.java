@@ -1,11 +1,14 @@
 package com.pasijans.turist.service;
 
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.pasijans.turist.config.PripremaNaloga;
 import com.pasijans.turist.dto.ApiDto.KorisnikDto;
 import com.pasijans.turist.dto.ApiDto.PrijavaDto;
 import com.pasijans.turist.dto.ZahtevDto.PrijavaZahtev;
@@ -32,15 +35,19 @@ public class AuthService {
 	private final PonudjacRepository ponudjaci;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtServis jwt;
+	private final ZahtevPonudjacaService zahtevi;
+	private final PripremaNaloga priprema;
 	/** Hes koji se proverava kad email ne postoji, da odgovor traje isto i ne otkriva koji email postoji. */
 	private final String lazniHes;
 
 	public AuthService(KorisnikRepository korisnici, PonudjacRepository ponudjaci, PasswordEncoder passwordEncoder,
-			JwtServis jwt) {
+			JwtServis jwt, ZahtevPonudjacaService zahtevi, PripremaNaloga priprema) {
 		this.korisnici = korisnici;
 		this.ponudjaci = ponudjaci;
 		this.passwordEncoder = passwordEncoder;
 		this.jwt = jwt;
+		this.zahtevi = zahtevi;
+		this.priprema = priprema;
 		this.lazniHes = passwordEncoder.encode("lazna-lozinka-za-jednako-vreme");
 	}
 
@@ -54,7 +61,7 @@ public class AuthService {
 		k.setIme(z.ime().trim());
 		k.setEmail(email);
 		k.setLozinka(passwordEncoder.encode(z.lozinka()));
-		k.setUloga(Uloga.TURISTA);
+		k.setUloge(priprema.jeAdminEmail(email) ? EnumSet.of(Uloga.TURISTA, Uloga.ADMIN) : EnumSet.of(Uloga.TURISTA));
 		korisnici.save(k);
 		return odgovor(k);
 	}
@@ -80,8 +87,10 @@ public class AuthService {
 	}
 
 	private KorisnikDto korisnik(Korisnik k) {
-		String ponudjac = k.getId() == null ? null
-				: ponudjaci.findByKorisnikId(k.getId()).map(Ponudjac::getSlug).orElse(null);
-		return new KorisnikDto(k.getId(), k.getIme(), k.getEmail(), k.getUloga().name(), ponudjac);
+		String ponudjac = ponudjaci.findByKorisnikId(k.getId()).map(Ponudjac::getSlug).orElse(null);
+		// Redosled kao u enum-u: TURISTA, PONUDJAC, ADMIN.
+		List<String> uloge = k.getUloge().stream().sorted().map(Uloga::name).toList();
+		return new KorisnikDto(k.getId(), k.getIme(), k.getEmail(), uloge, ponudjac,
+				zahtevi.statusPoslednjeg(k.getId()));
 	}
 }

@@ -25,10 +25,12 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.pasijans.turist.security.GreskaPristupa;
 import com.pasijans.turist.security.JwtServis;
+import com.pasijans.turist.security.KorisnikJwtKonverter;
 
 /**
  * Stateless JWT prijava (docs/API.md, "Nalozi i prijava"): token stize kao {@code Authorization: Bearer ...}.
- * Javni endpointi rade bez prijave, sve ostalo trazi vazeci token (401), a tudji resursi vracaju 403.
+ * Javni endpointi rade bez prijave, sve ostalo trazi vazeci token (401). /api/admin/** trazi ulogu ADMIN (403).
+ * Uloge se citaju iz baze pri svakom zahtevu (KorisnikJwtKonverter).
  */
 @Configuration
 public class SecurityConfig {
@@ -44,22 +46,25 @@ public class SecurityConfig {
 			PUTANJA.matcher(HttpMethod.GET, "/api/gradovi/**"),
 			PUTANJA.matcher(HttpMethod.GET, "/api/kategorije/**"),
 			PUTANJA.matcher(HttpMethod.GET, "/api/usluge/**"),
-			PUTANJA.matcher(HttpMethod.GET, "/api/ponudjaci/**"));
+			PUTANJA.matcher(HttpMethod.GET, "/api/ponudjaci/**"),
+			PUTANJA.matcher(HttpMethod.GET, "/api/ugovor-ponudjaca"));
 
 	@Value("${app.cors.allowed-origins}")
 	private List<String> allowedOrigins;
 
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http, GreskaPristupa greska) throws Exception {
+	public SecurityFilterChain securityFilterChain(HttpSecurity http, GreskaPristupa greska,
+			KorisnikJwtKonverter konverter) throws Exception {
 		http
 				.csrf(AbstractHttpConfigurer::disable)
 				.cors(Customizer.withDefaults())
 				.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(JAVNO).permitAll()
+						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(o -> o
-						.jwt(Customizer.withDefaults())
+						.jwt(j -> j.jwtAuthenticationConverter(konverter))
 						.authenticationEntryPoint(greska)
 						.accessDeniedHandler(greska))
 				.exceptionHandling(e -> e

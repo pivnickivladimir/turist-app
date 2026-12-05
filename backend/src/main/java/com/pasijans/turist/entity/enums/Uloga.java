@@ -1,10 +1,11 @@
 package com.pasijans.turist.entity.enums;
 
 /**
- * Uloga korisnika u sistemu. Ponudjac nije posebna uloga: to je korisnik koji ima profil
- * ponudjaca ({@code Ponudjac.korisnik}), vidi docs/API.md, "Nalozi i prijava".
+ * Uloge korisnika. Jedan korisnik moze imati vise uloga (Korisnik.uloge):
+ * svako je TURISTA, PONUDJAC se dodaje kad admin odobri zahtev ponudjaca, ADMIN odobrava zahteve.
  */
 public enum Uloga {
 	TURISTA,
+	PONUDJAC,
 	ADMIN
 }

@@ -5,7 +5,7 @@ import { useNalog } from './NalogContext'
 
 // Desni deo zaglavlja: "Prijava" za goste, ime i padajući meni za prijavljene.
 export default function NalogMeni() {
-  const { korisnik, status, jePonudjac, odjavi } = useNalog()
+  const { korisnik, status, jePonudjac, jeAdmin, odjavi } = useNalog()
   const location = useLocation()
   const [otvoren, setOtvoren] = useState(false)
 
@@ -18,6 +18,9 @@ export default function NalogMeni() {
       </Link>
     )
   }
+
+  const zatvori = () => setOtvoren(false)
+  const naCekanju = korisnik.zahtevPonudjaca === 'NA_CEKANJU'
 
   return (
     <div className="nalog-meni" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOtvoren(false)}>
@@ -33,17 +36,27 @@ export default function NalogMeni() {
             <span className="nalog-uloge">
               <span className="jezik">Turista</span>
               {jePonudjac && <span className="jezik">Ponuđač</span>}
+              {jeAdmin && <span className="jezik">Admin</span>}
             </span>
           </div>
-          {jePonudjac && (
-            <Link role="menuitem" to={`/ponudjac/${korisnik.ponudjac}`} onClick={() => setOtvoren(false)}>
+          {jePonudjac ? (
+            <Link role="menuitem" to={`/ponudjac/${korisnik.ponudjac}`} onClick={zatvori}>
               Moj javni profil
+            </Link>
+          ) : (
+            <Link role="menuitem" to="/postani-ponudjac" onClick={zatvori}>
+              {naCekanju ? 'Zahtev za ponuđača (na čekanju)' : 'Postani davalac usluga'}
+            </Link>
+          )}
+          {jeAdmin && (
+            <Link role="menuitem" to="/admin/zahtevi" onClick={zatvori}>
+              Zahtevi ponuđača
             </Link>
           )}
           <button
             role="menuitem"
             onClick={() => {
-              setOtvoren(false)
+              zatvori()
               odjavi()
             }}
           >

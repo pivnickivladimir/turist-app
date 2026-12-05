@@ -2,6 +2,7 @@ package com.pasijans.turist.dto;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -82,13 +83,43 @@ public final class ApiDto {
 	/**
 	 * Prijavljeni korisnik (GET /api/auth/ja). Lozinka se nikad ne vraca.
 	 *
-	 * @param uloga    "TURISTA" | "ADMIN"
-	 * @param ponudjac slug profila ponudjaca, ili null ako korisnik jos nije ponudjac
+	 * @param uloge           npr. ["TURISTA"], ["TURISTA", "PONUDJAC"], ["TURISTA", "ADMIN"]
+	 * @param ponudjac        slug profila ponudjaca, ili null ako korisnik jos nije ponudjac
+	 * @param zahtevPonudjaca status poslednjeg zahteva ("NA_CEKANJU" | "ODOBREN" | "ODBIJEN"), ili null
 	 */
-	public record KorisnikDto(Long id, String ime, String email, String uloga, String ponudjac) {
+	public record KorisnikDto(Long id, String ime, String email, List<String> uloge, String ponudjac,
+			String zahtevPonudjaca) {
 	}
 
 	/** Odgovor prijave i registracije. */
 	public record PrijavaDto(String token, KorisnikDto korisnik) {
+	}
+
+	/** Ugovor koji davalac usluga prihvata (GET /api/ugovor-ponudjaca). */
+	public record UgovorDto(String verzija, String naslov, List<String> pasusi) {
+	}
+
+	/** Korisnik koji je poslao zahtev (za admina). */
+	public record KorisnikKratkoDto(Long id, String ime, String email) {
+	}
+
+	/**
+	 * Dokument uz zahtev; sam fajl: GET /api/admin/zahtevi/{id}/dokumenti/{dokumentId}.
+	 *
+	 * @param tip "LICNA_KARTA" | "UVERENJE_O_NEKAZNJAVANJU" | "IZVOD_APR"
+	 */
+	public record DokumentDto(Long id, String tip, String naziv, String vrsta, long velicina) {
+	}
+
+	/** Zahtev ponudjaca, ceo (korisnik vidi svoj, admin svaki). Dokumenti su prazni posle odluke. */
+	public record ZahtevPonudjacaDto(Long id, String status, String ime, String grad, String uloga, String opis,
+			List<String> jezici, boolean pravnoLice, String nazivFirme, String pib, String maticniBroj,
+			LocalDate uverenjeIzdato, String ugovorVerzija, Instant ugovorPrihvacen, Instant poslato,
+			Instant odluceno, String razlogOdbijanja, KorisnikKratkoDto korisnik, List<DokumentDto> dokumenti) {
+	}
+
+	/** Red u listi zahteva za admina. */
+	public record ZahtevPonudjacaKratkoDto(Long id, String status, String ime, String grad, boolean pravnoLice,
+			KorisnikKratkoDto korisnik, Instant poslato, Instant odluceno) {
 	}
 }

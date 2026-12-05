@@ -732,3 +732,70 @@ button.nalog-dugme { padding: 0.3rem 0.9rem 0.3rem 0.3rem; }
 .kartica-forme .dugme:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .forma-prelaz { text-align: center; }
 .forma-prelaz a { color: var(--plava); font-weight: 600; }
+
+/* Zahtev za davaoca usluga (forma) */
+.kartica-forme.siroka { max-width: 640px; }
+.grupa-forme { display: grid; gap: 0.9rem; margin: 0; padding: 1.1rem 1.2rem 1.25rem; border: 1px solid var(--linija); border-radius: 16px; }
+.grupa-forme legend { padding: 0 0.4rem; font-weight: 700; }
+.grupa-forme > p { margin: 0; }
+.polje textarea { resize: vertical; }
+.polje input[type="file"] { padding: 0.55rem; background: var(--pozadina); cursor: pointer; }
+.polje.ima-gresku textarea, .polje.ima-gresku select { border-color: var(--crvena); }
+.dva-polja { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.izbor { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.izbor label {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 1rem; border: 1px solid var(--linija); border-radius: 999px; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.izbor label.izabrano { border-color: var(--plava); background: rgba(12, 64, 118, 0.06); font-weight: 600; }
+.ugovor-tekst {
+  max-height: 240px; overflow-y: auto;
+  padding: 1rem 1.1rem; border-radius: 12px; background: var(--pozadina);
+  font-size: 0.9rem; line-height: 1.55;
+}
+.ugovor-tekst p { margin: 0.6rem 0 0; }
+.potvrda { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.93rem; cursor: pointer; }
+.potvrda input { margin-top: 0.2rem; width: 1.05rem; height: 1.05rem; flex: none; }
+.potvrda.ima-gresku { color: var(--crvena); }
+.obavestenje { display: grid; gap: 0.25rem; padding: 0.8rem 1rem; border-radius: 12px; }
+.obavestenje-greska { background: rgba(198, 54, 60, 0.08); color: var(--crvena); }
+@media (max-width: 560px) { .dva-polja { grid-template-columns: 1fr; } }
+
+/* Administracija: zahtevi ponuđača */
+.admin h1 { margin: 0.3rem 0 1.2rem; }
+.admin-filteri { margin-bottom: 1.25rem; }
+.admin-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.admin-red {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 1rem 1.2rem; border-radius: 16px; background: #fff;
+  color: inherit; text-decoration: none;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.admin-red:hover { box-shadow: var(--senka); transform: translateY(-1px); }
+.admin-red-glavno, .admin-red-desno { display: grid; gap: 0.2rem; }
+.admin-red-desno { justify-items: end; }
+.oznaka-statusa { padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.status-na_cekanju { background: rgba(183, 121, 31, 0.14); color: #8a5a12; }
+.status-odobren { background: rgba(47, 111, 62, 0.14); color: #2f6f3e; }
+.status-odbijen { background: rgba(198, 54, 60, 0.12); color: var(--crvena); }
+.admin-naslov { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+.admin-naslov h1 { margin: 0.6rem 0; }
+.admin-mreza { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 0.5rem; }
+.admin-kartica { padding: 1.3rem 1.4rem; border-radius: 18px; background: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06); }
+.admin-kartica h2 { margin: 0 0 0.9rem; font-size: 1.1rem; }
+.podaci { display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1rem; margin: 0; font-size: 0.93rem; }
+.podaci dt { color: var(--tiho); }
+.podaci dd { margin: 0; overflow-wrap: anywhere; }
+.opis-zahteva { white-space: pre-line; }
+.dokumenti { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.dokumenti li { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; }
+.dokumenti li > span:first-child { display: grid; gap: 0.15rem; min-width: 0; overflow-wrap: anywhere; }
+.dokument-akcija { display: grid; justify-items: end; gap: 0.2rem; }
+.admin-odluka { display: grid; gap: 0.9rem; margin-top: 1rem; max-width: 640px; }
+.admin-odluka h2, .admin-odluka p { margin: 0; }
+.admin-odluka > .dugme { justify-self: start; border: 0; cursor: pointer; font-size: 1rem; }
+.odbijanje { display: grid; gap: 0.6rem; }
+.odbijanje .dugme { justify-self: start; cursor: pointer; font-size: 1rem; }
+.admin .dugme:disabled { opacity: 0.6; cursor: wait; transform: none; }

@@ -1,7 +1,10 @@
 import { useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import NalogMeni from './nalog/NalogMeni'
+import ZasticenaRuta from './nalog/ZasticenaRuta'
+import { AdminZahtev, AdminZahtevi } from './pages/AdminZahtevi'
 import Pocetna from './pages/Pocetna'
+import PostaniPonudjac from './pages/PostaniPonudjac'
 import Prijava from './pages/Prijava'
 import Ponudjac from './pages/Ponudjac'
 import Usluga from './pages/Usluga'
@@ -39,6 +42,9 @@ export default function App() {
         <Route path="/ponudjac/:slug" element={<Ponudjac />} />
         <Route path="/prijava" element={<Prijava />} />
         <Route path="/registracija" element={<Prijava registracija />} />
+        <Route path="/postani-ponudjac" element={<ZasticenaRuta><PostaniPonudjac /></ZasticenaRuta>} />
+        <Route path="/admin/zahtevi" element={<ZasticenaRuta uloga="ADMIN"><AdminZahtevi /></ZasticenaRuta>} />
+        <Route path="/admin/zahtevi/:id" element={<ZasticenaRuta uloga="ADMIN"><AdminZahtev /></ZasticenaRuta>} />
         <Route path="*" element={<main className="sadrzaj stranica"><p className="tiho">Stranica ne postoji.</p></main>} />
       </Routes>
       <footer className="podnozje">
