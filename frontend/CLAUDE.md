@@ -101,10 +101,12 @@ Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u 
 
 ## Sledeći koraci (dogovoreno)
 
-1. Konačne kategorije usluga (čeka odluku tima).
-2. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
-3. Više fade prelaza između sekcija na početnoj stranici.
-4. Na telefonu je `KutijaCene` na dnu stranice usluge: razmotriti traku sa cenom koja je uvek vidljiva.
-5. Panel ponuđača (`/panel`, zaštićena ruta): „Postani ponuđač“ (forma profila), „Moje usluge“, dodavanje i izmena usluge, po `/api/ja/...` iz `../docs/API.md`, u demo režimu dok backend ne napravi endpointe.
-6. Kad backend napravi `/api/auth` i `/api/ja`: `DEMO_PRIJAVA = false` i ukloniti demo kod.
+Stanje celog projekta, dogovor o nalozima, otvorena pitanja (nacrt/objava usluge, fotografije) i tačan sadržaj panela ponuđača: **`../CLAUDE.md`, „Stanje projekta i sledeći koraci“**.
+
+1. **Panel ponuđača** (`/panel`): sadržaj je opisan u `../CLAUDE.md`. Zaštićena ruta (gost ide na `/prijava` sa `state.od`), demo režim kao prijava dok backend ne napravi `/api/ja/...`.
+2. **Demo režim prijave je privremen**: kad backend napravi `/api/auth`, postavi `DEMO_PRIJAVA = false` u `src/api/auth.js` i obriši demo kod. Demo nalozi postoje samo u localStorage jednog pretraživača i ne prenose se na drugi računar.
+3. Konačne kategorije usluga (čeka odluku tima).
+4. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
+5. Više fade prelaza između sekcija na početnoj stranici.
+6. Na telefonu je `KutijaCene` na dnu stranice usluge: razmotriti traku sa cenom koja je uvek vidljiva.
 7. Kasnije: kontakt/rezervacije (sada dugme samo prikazuje „uskoro“), pravi ponuđači, servis za mape.

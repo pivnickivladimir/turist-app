@@ -375,6 +375,13 @@ Telo za POST i PUT (polja kao u punom obliku usluge, bez onih koje računa ili p
 - Validacija (**400** sa `fieldErrors`): `naziv`, `kategorija`, `grad`, `kratakOpis` obavezni; `opis` bar jedan
   pasus; `cene` bar jedan stepen, stepeni se ne preklapaju, `min ≤ max`, `iznos > 0`.
 
+> **Otvoreno pitanje (predlog, čeka potvrdu tima): nacrt pa objava.**
+> Usluga dobija polje `objavljena: boolean`, podrazumevano `false` za nove usluge (demo usluge su objavljene).
+> Javni `GET /api/usluge` i `GET /api/usluge/{slug}` vraćaju samo objavljene; `GET /api/ja/usluge` vraća sve
+> usluge ponuđača, sa poljem `objavljena`. Ponuđač objavljuje i sklanja uslugu kroz `PUT /api/ja/usluge/{slug}`
+> (isto telo + `objavljena`). Ako tim prihvati, ovaj blok se briše, a polje se upisuje u ugovor iznad.
+> Dok se ne odluči, backend može da napravi endpointe bez ovog polja (nova usluga je odmah javna).
+
 ---
 
 ## Šta još nije u ugovoru (dogovaramo kasnije)
