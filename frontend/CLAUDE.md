@@ -1,6 +1,6 @@
 # Turistički vodič Srbije
 
-Platforma koja povezuje turiste sa lokalnim turističkim vodičima i domaćinima u Srbiji. Timski projekat u repou `pivnickivladimir/turist-app`: `frontend/` (ovaj deo, React) i `backend/` (Spring Boot + MySQL, radi ga drugi deo tima).
+Platforma koja povezuje turiste sa lokalnim turističkim vodičima i domaćinima u Srbiji. Timski projekat u repou `pivnickivladimir/turist-app`: `frontend/` (ovaj deo, React) i `backend/` (Spring Boot + MySQL). Oba dela se sada rade zajedno u istom chatu; zajednička pravila, stanje projekta i struktura backenda su u `../CLAUDE.md`.
 
 Frontend **sve podatke čita sa backenda** preko `src/api/` (gradovi, kategorije, usluge, ponuđači). Bez pokrenutog backenda stranice prikazuju poruku o grešci. Demo podatke (izmišljeni ponuđači i usluge) backend upisuje u praznu bazu iz `backend/src/main/resources/seed/demo-podaci.json`. **Dogovor o endpointima i obliku JSON-a je u `../docs/API.md`**: novi podaci i polja prate taj dokument, a ako se dogovor menja, menja se i on.
 
@@ -36,7 +36,7 @@ src/
     index.js              getGradovi/getUsluge/... i hookovi useGradovi, useKategorije, useUsluge(filter),
                           useUsluga(slug), usePonudjac(slug), useGrad(slug), useKategorija(id)
                           -> { status: 'ucitavanje' | 'ok' | 'greska' | 'idle', podaci, greska }
-    auth.js               registracija, prijava, ja. DEMO_PRIJAVA = true dok backend nema /api/auth (nalozi u localStorage)
+    auth.js               registracija, prijava, ja (POST /api/auth/registracija, /prijava, GET /api/auth/ja)
     token.js              JWT u localStorage; klijent.js ga šalje kao Authorization: Bearer
   nalog/
     NalogContext.jsx      useNalog(): korisnik, status (provera|gost|prijavljen), jePonudjac, prijavi, registruj, odjavi
@@ -103,10 +103,9 @@ Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u 
 
 Stanje celog projekta, dogovor o nalozima, otvorena pitanja (nacrt/objava usluge, fotografije) i tačan sadržaj panela ponuđača: **`../CLAUDE.md`, „Stanje projekta i sledeći koraci“**.
 
-1. **Panel ponuđača** (`/panel`): sadržaj je opisan u `../CLAUDE.md`. Zaštićena ruta (gost ide na `/prijava` sa `state.od`), demo režim kao prijava dok backend ne napravi `/api/ja/...`.
-2. **Demo režim prijave je privremen**: kad backend napravi `/api/auth`, postavi `DEMO_PRIJAVA = false` u `src/api/auth.js` i obriši demo kod. Demo nalozi postoje samo u localStorage jednog pretraživača i ne prenose se na drugi računar.
-3. Konačne kategorije usluga (čeka odluku tima).
-4. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
-5. Više fade prelaza između sekcija na početnoj stranici.
-6. Na telefonu je `KutijaCene` na dnu stranice usluge: razmotriti traku sa cenom koja je uvek vidljiva.
-7. Kasnije: kontakt/rezervacije (sada dugme samo prikazuje „uskoro“), pravi ponuđači, servis za mape.
+1. **Panel ponuđača** (`/panel`): sadržaj je opisan u `../CLAUDE.md`. Zaštićena ruta (gost ide na `/prijava` sa `state.od`). Pre panela: zamenska slika za uslugu bez fotografija (`Galerija`, `KarticaUsluge`).
+2. Konačne kategorije usluga (čeka odluku tima).
+3. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
+4. Više fade prelaza između sekcija na početnoj stranici.
+5. Na telefonu je `KutijaCene` na dnu stranice usluge: razmotriti traku sa cenom koja je uvek vidljiva.
+6. Kasnije: kontakt/rezervacije (sada dugme samo prikazuje „uskoro“), pravi ponuđači, servis za mape.

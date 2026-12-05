@@ -2,8 +2,8 @@
 
 Ovaj dokument opisuje **endpointe koje frontend očekuje od backenda** i tačan oblik JSON odgovora.
 Javni endpointi (gradovi, kategorije, usluge, ponuđači) su napravljeni i frontend ih koristi preko
-`frontend/src/api/`. Endpointi označeni sa 🆕 (nalozi, prijava, usluge ponuđača) su dogovoreni, ali ih
-backend još nije napravio.
+`frontend/src/api/`. Prijava i nalozi (`/api/auth/*`) su takođe napravljeni. Endpointi označeni sa 🆕 (profil i usluge
+ponuđača, `/api/ja/*`) su dogovoreni, ali ih backend još nije napravio.
 Živi primer svakog polja su demo podaci u `backend/src/main/resources/seed/demo-podaci.json`.
 
 > Ako backend tim želi drugačiji oblik nekog odgovora, izmenite ovaj dokument u istom pull requestu,
@@ -36,9 +36,9 @@ backend još nije napravio.
 | GET | `/api/usluge` | `UslugaKratko[]` | početna (sve usluge), usluge grada, usluge ponuđača |
 | GET | `/api/usluge/{slug}` | `Usluga` | stranica jedne usluge |
 | GET | `/api/ponudjaci/{slug}` | `Ponudjac` | profil ponuđača |
-| POST | `/api/auth/registracija` | `Prijava` | registracija (🆕 backend još nema) |
-| POST | `/api/auth/prijava` | `Prijava` | prijava (🆕) |
-| GET | `/api/auth/ja` 🔒 | `Korisnik` | provera prijave pri otvaranju sajta (🆕) |
+| POST | `/api/auth/registracija` | `Prijava` | registracija |
+| POST | `/api/auth/prijava` | `Prijava` | prijava |
+| GET | `/api/auth/ja` 🔒 | `Korisnik` | provera prijave pri otvaranju sajta |
 | POST, PUT | `/api/ja/ponudjac` 🔒 | `Ponudjac` | „Postani ponuđač“, izmena profila (🆕) |
 | GET, POST | `/api/ja/usluge` 🔒 | `UslugaKratko[]`, `Usluga` | moje usluge, dodavanje usluge (🆕) |
 | PUT, DELETE | `/api/ja/usluge/{slug}` 🔒 | `Usluga`, — | izmena i brisanje svoje usluge (🆕) |
@@ -238,11 +238,10 @@ a `licenca` i `izvor` mogu biti `null`.
 
 ---
 
-## Nalozi i prijava 🆕
+## Nalozi i prijava
 
-> **Status:** dogovoreno, backend još nije napravio. Frontend do tada radi u demo režimu
-> (`DEMO_PRIJAVA` u `frontend/src/api/auth.js`): nalozi se čuvaju samo u pretraživaču.
-> Kad backend završi ove endpointe, frontend isključuje demo režim i ništa drugo se ne menja.
+> **Status:** `/api/auth/registracija`, `/api/auth/prijava` i `/api/auth/ja` su napravljeni i frontend ih
+> koristi (demo režim je uklonjen). `/api/ja/ponudjac` i `/api/ja/usluge` (🆕) backend još nije napravio.
 
 ### Dogovor tima
 
@@ -254,16 +253,18 @@ a `licenca` i `izvor` mogu biti `null`.
 4. **Prijava preko JWT tokena.**
 
 Posledica za model: ponuđač se prepoznaje po tome **da li nalog ima profil ponuđača**, ne po enum-u.
-`Korisnik.uloga` ostaje za razliku `TURISTA` / `ADMIN`; vrednost `PONUDJAC` više nije potrebna
-(backend može da je ukloni ili da je postavlja automatski uz profil, frontend je ne čita).
+`Korisnik.uloga` je samo `TURISTA` ili `ADMIN`; vrednost `PONUDJAC` je uklonjena iz backenda.
 
 ### JWT
 
 - Prijava i registracija vraćaju `token`. Frontend ga čuva (localStorage) i šalje uz svaki 🔒 zahtev:
   `Authorization: Bearer <token>`.
-- Predlog: token važi **7 dana**, u njemu je `id` korisnika (`sub`). Osvežavanje tokena za sada ne treba.
-- Bez tokena ili sa nevažećim/isteklim tokenom 🔒 endpoint vraća **401**. Frontend tada odjavljuje korisnika
-  i šalje ga na prijavu.
+- Token važi **7 dana** (`JWT_TRAJANJE_DANA`), potpisan je HS256 tajnim ključem (`JWT_TAJNA`, najmanje
+  32 znaka; podrazumevani ključ je samo za razvoj). U tokenu su `sub` (`id` korisnika), `iss` (`turist`),
+  `iat` i `exp`. Osvežavanje tokena za sada ne treba.
+- Bez tokena ili sa nevažećim/isteklim tokenom 🔒 endpoint vraća **401** (`ApiError`, zaglavlje
+  `WWW-Authenticate: Bearer`). Frontend tada odjavljuje korisnika i šalje ga na prijavu.
+- Na javnim endpointima backend **ignoriše** token, pa istekao token ne kvari javne stranice.
 - Zahtev za tuđu uslugu vraća **403**.
 
 ### Korisnik
@@ -301,10 +302,11 @@ Odgovor **201**, oblik `Prijava`:
 
 Validacija (**400**, poruke u `fieldErrors`, ključ = naziv polja):
 - `ime`: obavezno, 2–100 znakova;
-- `email`: obavezan, ispravan format, **409** ako je već zauzet (poruka: „Nalog sa ovim emailom već postoji.“);
-- `lozinka`: najmanje **8 znakova**.
+- `email`: obavezan, ispravan format, **409** ako je već zauzet (poruka: „Nalog sa ovim emailom već postoji.“,
+  ista poruka i u `fieldErrors.email`);
+- `lozinka`: **8 do 72 znaka** (BCrypt koristi najviše 72 bajta).
 
-Email se poredi bez obzira na velika i mala slova (`findByEmailIgnoreCase` već postoji).
+Email se poredi bez obzira na velika i mala slova i čuva se malim slovima.
 
 ### `POST /api/auth/prijava`
 

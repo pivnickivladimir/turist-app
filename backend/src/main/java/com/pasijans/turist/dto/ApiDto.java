@@ -78,4 +78,17 @@ public final class ApiDto {
 			List<SlikaDto> slike, OcenaDto ocena, List<String> opis, List<String> ukljuceno,
 			List<RecenzijaDto> recenzije) {
 	}
+
+	/**
+	 * Prijavljeni korisnik (GET /api/auth/ja). Lozinka se nikad ne vraca.
+	 *
+	 * @param uloga    "TURISTA" | "ADMIN"
+	 * @param ponudjac slug profila ponudjaca, ili null ako korisnik jos nije ponudjac
+	 */
+	public record KorisnikDto(Long id, String ime, String email, String uloga, String ponudjac) {
+	}
+
+	/** Odgovor prijave i registracije. */
+	public record PrijavaDto(String token, KorisnikDto korisnik) {
+	}
 }

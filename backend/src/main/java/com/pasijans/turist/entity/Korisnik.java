@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Nalog za prijavu (turista, ponudjac ili admin).
+ * Nalog za prijavu (turista ili admin). Ponudjac je korisnik koji ima profil ponudjaca.
  */
 @Getter
 @Setter

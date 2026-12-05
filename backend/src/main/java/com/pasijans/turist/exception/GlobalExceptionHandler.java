@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -23,6 +24,25 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(IllegalArgumentException.class)
 	public ResponseEntity<ApiError> handleBadRequest(IllegalArgumentException ex) {
 		return build(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
+	/** Telo zahteva nije ispravan JSON (ili nedostaje). */
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ResponseEntity<ApiError> handleNeispravanJson(HttpMessageNotReadableException ex) {
+		return build(HttpStatus.BAD_REQUEST, "Telo zahteva nije ispravan JSON.");
+	}
+
+	@ExceptionHandler(NeovlascenException.class)
+	public ResponseEntity<ApiError> handleNeovlascen(NeovlascenException ex) {
+		return build(HttpStatus.UNAUTHORIZED, ex.getMessage());
+	}
+
+	@ExceptionHandler(KonfliktException.class)
+	public ResponseEntity<ApiError> handleKonflikt(KonfliktException ex) {
+		HttpStatus status = HttpStatus.CONFLICT;
+		Map<String, String> polja = ex.getPolje() == null ? Map.of() : Map.of(ex.getPolje(), ex.getMessage());
+		return ResponseEntity.status(status)
+				.body(new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), ex.getMessage(), polja));
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)

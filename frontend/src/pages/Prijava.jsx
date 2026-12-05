@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { DEMO_PRIJAVA } from '../api/auth'
 import Polje from '../components/Polje'
 import { useNalog } from '../nalog/NalogContext'
 
@@ -77,12 +76,6 @@ export default function Prijava({ registracija = false }) {
             {registracija ? 'Prijavite se' : 'Registrujte se'}
           </Link>
         </p>
-
-        {DEMO_PRIJAVA && (
-          <p className="forma-demo">
-            Demo režim: nalozi se za sada čuvaju samo u ovom pretraživaču, dok backend ne napravi prijavu.
-          </p>
-        )}
       </form>
     </main>
   )

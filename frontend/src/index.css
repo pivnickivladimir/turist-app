@@ -732,7 +732,3 @@ button.nalog-dugme { padding: 0.3rem 0.9rem 0.3rem 0.3rem; }
 .kartica-forme .dugme:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .forma-prelaz { text-align: center; }
 .forma-prelaz a { color: var(--plava); font-weight: 600; }
-.forma-demo {
-  margin: 0; padding: 0.6rem 0.8rem; border-radius: 10px;
-  background: rgba(12, 64, 118, 0.06); color: var(--tiho); font-size: 0.82rem;
-}
