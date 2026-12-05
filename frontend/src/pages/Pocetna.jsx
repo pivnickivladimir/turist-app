@@ -1,22 +1,25 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useGradovi } from '../api'
 import MapaSrbije from '../components/MapaSrbije'
 import OpisGrada from '../components/OpisGrada'
 import Pretraga from '../components/Pretraga'
+import { Greska, Ucitavanje } from '../components/Stanje'
 import SveUsluge from '../components/SveUsluge'
-import { gradovi, nadjiGrad } from '../data/gradovi'
 import { useWikiOpis } from '../utils/useWikiOpis'
 
 export default function Pocetna() {
   const { slug } = useParams()
   const navigate = useNavigate()
-  const izabran = slug ? nadjiGrad(slug) : null
+  const gradoviStanje = useGradovi()
+  const gradovi = gradoviStanje.podaci ?? []
+  const izabran = slug ? gradovi.find((g) => g.slug === slug) : null
   const wiki = useWikiOpis(izabran?.wiki)
   const idiNa = (g) => navigate(`/grad/${g.slug}`)
 
   return (
     <>
       <div className={`scena${izabran ? ' ima-izbor' : ''}`}>
-        <MapaSrbije izabran={izabran} onIzbor={idiNa} />
+        <MapaSrbije gradovi={gradovi} izabran={izabran} onIzbor={idiNa} />
         <div className="scena-fade" aria-hidden="true" />
 
         <div className="panel">
@@ -39,31 +42,38 @@ export default function Pocetna() {
             </div>
           ) : (
             <div className="panel-kartica uplivavanje" key="uvod">
-              <span className="nadnaslov">Srbija · {gradovi.length} gradova</span>
+              <span className="nadnaslov">Srbija{gradovi.length > 0 && ` · ${gradovi.length} gradova`}</span>
               <h1>Otkrijte Srbiju sa lokalnim vodičima i domaćinima</h1>
               <p className="tiho">Izaberite grad na mapi ili ga potražite.</p>
-              <Pretraga onIzbor={idiNa} />
+              {gradoviStanje.status === 'greska' ? (
+                <Greska greska={gradoviStanje.greska} />
+              ) : (
+                <Pretraga gradovi={gradovi} onIzbor={idiNa} />
+              )}
             </div>
           )}
         </div>
       </div>
 
       <main className="sadrzaj">
-        {slug && !izabran && <p className="tiho">Grad nije pronađen.</p>}
+        {slug && !izabran && gradoviStanje.status === 'ok' && <p className="tiho">Grad nije pronađen.</p>}
         {izabran ? (
           <OpisGrada key={izabran.slug} grad={izabran} wiki={wiki} />
         ) : (
-          <section className="lista uplivavanje">
-            <span className="nadnaslov">Destinacije</span>
-            <h2>Svi gradovi</h2>
-            <div className="cipovi">
-              {gradovi.map((g) => (
-                <button key={g.slug} className="cip" onClick={() => idiNa(g)}>
-                  {g.naziv}
-                </button>
-              ))}
-            </div>
-          </section>
+          !slug && gradoviStanje.status !== 'greska' && (
+            <section className="lista uplivavanje">
+              <span className="nadnaslov">Destinacije</span>
+              <h2>Svi gradovi</h2>
+              {gradoviStanje.status === 'ucitavanje' && <Ucitavanje />}
+              <div className="cipovi">
+                {gradovi.map((g) => (
+                  <button key={g.slug} className="cip" onClick={() => idiNa(g)}>
+                    {g.naziv}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )
         )}
         {!izabran && !slug && <SveUsluge />}
       </main>

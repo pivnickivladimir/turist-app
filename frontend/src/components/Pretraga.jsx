@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { gradovi } from '../data/gradovi'
 import { normalizuj } from '../utils/pretraga'
 
-export default function Pretraga({ onIzbor }) {
+export default function Pretraga({ gradovi, onIzbor }) {
   const [upit, setUpit] = useState('')
   const [otvoreno, setOtvoreno] = useState(false)
 

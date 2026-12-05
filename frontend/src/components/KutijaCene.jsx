@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { JEDINICA_CENE, cenaZa, maksimumLjudi } from '../data/usluge'
+import { JEDINICA_CENE, cenaZa, maksimumLjudi } from '../utils/usluge'
 import { useValuta } from '../valuta/ValutaContext'
 
 export default function KutijaCene({ usluga }) {

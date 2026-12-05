@@ -1,42 +1,43 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useGradovi, useKategorije, useUsluge } from '../api'
 import KarticaUsluge from '../components/KarticaUsluge'
-import { gradovi, nadjiGrad } from '../data/gradovi'
-import { KATEGORIJE, USLUGE, ocenaUsluge, pocetnaCena, uslugeZaGrad } from '../data/usluge'
+import { Greska, StanjeStranice, Ucitavanje } from '../components/Stanje'
+import { pocetnaCena } from '../utils/usluge'
 import { useWikiOpis } from '../utils/useWikiOpis'
 
 const SORTIRANJA = {
-  preporuceno: (a, b) => {
-    const oa = ocenaUsluge(a), ob = ocenaUsluge(b)
-    return ob.prosek * Math.log2(ob.broj + 1) - oa.prosek * Math.log2(oa.broj + 1)
-  },
+  preporuceno: (a, b) => b.ocena.prosek * Math.log2(b.ocena.broj + 1) - a.ocena.prosek * Math.log2(a.ocena.broj + 1),
   cena: (a, b) => pocetnaCena(a).iznos - pocetnaCena(b).iznos,
-  ocena: (a, b) => ocenaUsluge(b).prosek - ocenaUsluge(a).prosek,
+  ocena: (a, b) => b.ocena.prosek - a.ocena.prosek,
 }
 
-const gradoviSaUslugama = gradovi.filter((g) => USLUGE.some((u) => u.grad === g.slug))
+const brojPonuda = (n) =>
+  `${n} ${[2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'ponude' : 'ponuda'} lokalnih vodiča i domaćina.`
 
 export default function Usluge() {
   const { slug } = useParams()
-  const grad = nadjiGrad(slug)
+  const gradovi = useGradovi()
+  const kategorije = useKategorije().podaci ?? []
+  const grad = gradovi.podaci?.find((g) => g.slug === slug)
   const wiki = useWikiOpis(grad?.wiki)
+  const uslugeStanje = useUsluge(grad ? { grad: grad.slug } : null)
   const [kategorija, setKategorija] = useState('sve')
   const [sort, setSort] = useState('preporuceno')
 
-  const sve = useMemo(() => (grad ? uslugeZaGrad(grad.slug) : []), [grad])
+  const sve = useMemo(() => uslugeStanje.podaci ?? [], [uslugeStanje.podaci])
   const prikazane = useMemo(
     () => sve.filter((u) => kategorija === 'sve' || u.kategorija === kategorija).sort(SORTIRANJA[sort]),
     [sve, kategorija, sort],
   )
+  const prazno = uslugeStanje.status === 'ok' && sve.length === 0
 
-  if (!grad) {
-    return (
-      <main className="sadrzaj stranica">
-        <p className="tiho">Grad nije pronađen.</p>
-        <Link className="izvor" to="/">← Nazad na mapu</Link>
-      </main>
-    )
-  }
+  // Kad u gradu nema usluga, predlažemo gradove u kojima ih ima.
+  const sveUsluge = useUsluge(prazno ? {} : null)
+  const gradoviSaUslugama = (gradovi.podaci ?? []).filter((g) => sveUsluge.podaci?.some((u) => u.grad === g.slug))
+
+  if (gradovi.status !== 'ok') return <StanjeStranice stanje={gradovi} />
+  if (!grad) return <StanjeStranice stanje={{ status: 'greska', greska: { status: 404 } }} nijePronadjeno="Grad nije pronađen." />
 
   return (
     <>
@@ -52,17 +53,16 @@ export default function Usluge() {
         <Link className="nazad" to={`/grad/${grad.slug}`}>← {grad.naziv} na mapi</Link>
         <span className="nadnaslov">Usluge</span>
         <h1 className="naslov-stranice">Šta raditi u gradu {grad.naziv}</h1>
-        <p className="tiho podnaslov">
-          {sve.length > 0
-            ? `${sve.length} ${[2, 3, 4].includes(sve.length % 10) && ![12, 13, 14].includes(sve.length % 100) ? 'ponude' : 'ponuda'} lokalnih vodiča i domaćina.`
-            : 'Lokalni vodiči i domaćini uskoro.'}
-        </p>
 
-        {sve.length > 0 ? (
+        {uslugeStanje.status === 'ucitavanje' && <Ucitavanje />}
+        {uslugeStanje.status === 'greska' && <Greska greska={uslugeStanje.greska} />}
+
+        {sve.length > 0 && (
           <>
+            <p className="tiho podnaslov">{brojPonuda(sve.length)}</p>
             <div className="filteri">
               <div className="tabovi" role="tablist">
-                {[{ id: 'sve', naziv: 'Sve', ikona: '' }, ...KATEGORIJE].map((k) => {
+                {[{ id: 'sve', naziv: 'Sve', ikona: '' }, ...kategorije].map((k) => {
                   const broj = k.id === 'sve' ? sve.length : sve.filter((u) => u.kategorija === k.id).length
                   return (
                     <button
@@ -90,20 +90,25 @@ export default function Usluge() {
 
             <div className="mreza-usluga" key={kategorija + sort}>
               {prikazane.map((u, i) => (
-                <KarticaUsluge key={u.id} usluga={u} style={{ animationDelay: `${i * 60}ms` }} />
+                <KarticaUsluge key={u.slug} usluga={u} style={{ animationDelay: `${i * 60}ms` }} />
               ))}
             </div>
           </>
-        ) : (
-          <div className="prazno uplivavanje">
-            <h3>Još nema usluga u ovom gradu</h3>
-            <p className="tiho">Pogledajte gradove u kojima već postoje ponude:</p>
-            <div className="cipovi">
-              {gradoviSaUslugama.map((g) => (
-                <Link key={g.slug} className="cip" to={`/usluge/${g.slug}`}>{g.naziv}</Link>
-              ))}
+        )}
+
+        {prazno && (
+          <>
+            <p className="tiho podnaslov">Lokalni vodiči i domaćini uskoro.</p>
+            <div className="prazno uplivavanje">
+              <h3>Još nema usluga u ovom gradu</h3>
+              <p className="tiho">Pogledajte gradove u kojima već postoje ponude:</p>
+              <div className="cipovi">
+                {gradoviSaUslugama.map((g) => (
+                  <Link key={g.slug} className="cip" to={`/usluge/${g.slug}`}>{g.naziv}</Link>
+                ))}
+              </div>
             </div>
-          </div>
+          </>
         )}
       </main>
     </>

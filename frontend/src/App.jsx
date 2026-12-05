@@ -30,8 +30,8 @@ export default function App() {
         <Route path="/" element={<Pocetna />} />
         <Route path="/grad/:slug" element={<Pocetna />} />
         <Route path="/usluge/:slug" element={<Usluge />} />
-        <Route path="/usluga/:id" element={<Usluga />} />
-        <Route path="/ponudjac/:id" element={<Ponudjac />} />
+        <Route path="/usluga/:slug" element={<Usluga />} />
+        <Route path="/ponudjac/:slug" element={<Ponudjac />} />
         <Route path="*" element={<main className="sadrzaj stranica"><p className="tiho">Stranica ne postoji.</p></main>} />
       </Routes>
       <footer className="podnozje">

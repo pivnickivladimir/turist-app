@@ -13,7 +13,8 @@ Platforma koja povezuje turiste sa lokalnim turističkim vodičima i domaćinima
 `docs/API.md` je jedini dogovor o tome šta backend vraća, a frontend čita.
 
 - Backend endpointi koje frontend koristi prave se po tom dokumentu (putanje, nazivi polja, tipovi).
-- Frontend već radi sa demo podacima istog oblika (`frontend/src/data/`), pa je tamo primer svakog polja.
+- Frontend sve podatke čita sa ovih endpointa preko `frontend/src/api/`. Primer svakog polja su demo podaci u `backend/src/main/resources/seed/demo-podaci.json`.
+- Promena oblika odgovora bez izmene `docs/API.md` lomi frontend.
 - Ako je potreban drugačiji oblik, izmeni `docs/API.md` u istom pull requestu i to napiši u opisu PR-a.
 
 ## Rad sa gitom

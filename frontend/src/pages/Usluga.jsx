@@ -1,60 +1,54 @@
 import { Link, useParams } from 'react-router-dom'
+import { useGrad, useKategorija, useUsluga } from '../api'
 import Avatar from '../components/Avatar'
 import Galerija from '../components/Galerija'
 import KutijaCene from '../components/KutijaCene'
 import Ocena from '../components/Ocena'
 import Recenzije from '../components/Recenzije'
-import { nadjiGrad } from '../data/gradovi'
-import { formatTrajanje, nadjiKategoriju, nadjiPonudjaca, nadjiUslugu, ocenaPonudjaca, ocenaUsluge } from '../data/usluge'
+import { StanjeStranice } from '../components/Stanje'
+import { formatTrajanje } from '../utils/usluge'
 
 export default function Usluga() {
-  const { id } = useParams()
-  const usluga = nadjiUslugu(id)
+  const { slug } = useParams()
+  const stanje = useUsluga(slug)
+  const usluga = stanje.podaci
+  const grad = useGrad(usluga?.grad)
+  const kategorija = useKategorija(usluga?.kategorija)
 
-  if (!usluga) {
-    return (
-      <main className="sadrzaj stranica">
-        <p className="tiho">Usluga nije pronađena.</p>
-        <Link className="izvor" to="/">← Nazad na mapu</Link>
-      </main>
-    )
-  }
+  if (stanje.status !== 'ok') return <StanjeStranice stanje={stanje} nijePronadjeno="Usluga nije pronađena." />
 
-  const grad = nadjiGrad(usluga.grad)
-  const kategorija = nadjiKategoriju(usluga.kategorija)
-  const ponudjac = nadjiPonudjaca(usluga.ponudjac)
-  const ocena = ocenaUsluge(usluga)
-  const ocenaP = ocenaPonudjaca(ponudjac.id)
+  // usluga: pun oblik iz GET /api/usluge/{slug}; ponuđač je ceo objekat sa ocenom.
+  const ponudjac = usluga.ponudjac
 
   return (
-    <main className="sadrzaj stranica stranica-usluge uplivavanje" key={usluga.id}>
+    <main className="sadrzaj stranica stranica-usluge uplivavanje" key={usluga.slug}>
       <nav className="mrvice" aria-label="Putanja">
-        <Link to={`/grad/${grad.slug}`}>{grad.naziv}</Link>
+        <Link to={`/grad/${usluga.grad}`}>{grad?.naziv ?? '…'}</Link>
         <span>/</span>
-        <Link to={`/usluge/${grad.slug}`}>Usluge</Link>
+        <Link to={`/usluge/${usluga.grad}`}>Usluge</Link>
         <span>/</span>
-        <span className="tiho">{kategorija.naziv}</span>
+        <span className="tiho">{kategorija?.naziv}</span>
       </nav>
 
       <h1 className="naslov-usluge">{usluga.naziv}</h1>
       <div className="meta-red">
-        <Ocena {...ocena} />
-        <span>· {kategorija.ikona} {kategorija.jednina}</span>
+        <Ocena {...usluga.ocena} />
+        {kategorija && <span>· {kategorija.ikona} {kategorija.jednina}</span>}
         <span>· ⏱ {formatTrajanje(usluga.trajanje)}</span>
-        <span>· 📍 {grad.naziv}</span>
+        {grad && <span>· 📍 {grad.naziv}</span>}
       </div>
 
       <Galerija slike={usluga.slike} naziv={usluga.naziv} />
 
       <div className="usluga-raspored">
         <div className="usluga-glavno">
-          <Link to={`/ponudjac/${ponudjac.id}`} className="ponudjac-traka">
+          <Link to={`/ponudjac/${ponudjac.slug}`} className="ponudjac-traka">
             <Avatar ime={ponudjac.ime} boja={ponudjac.boja} velicina={52} />
             <div>
               <strong>{ponudjac.ime}</strong> {ponudjac.verifikovan && <span className="verifikovan" title="Verifikovan ponuđač">✓</span>}
               <div className="tiho mali">{ponudjac.uloga} · govori: {ponudjac.jezici.join(', ')}</div>
             </div>
-            <span className="ponudjac-traka-ocena"><Ocena {...ocenaP} /></span>
+            <span className="ponudjac-traka-ocena"><Ocena {...ponudjac.ocena} /></span>
           </Link>
 
           <section className="blok">
@@ -71,7 +65,7 @@ export default function Usluga() {
             </section>
           )}
 
-          <Recenzije recenzije={usluga.recenzije} prosek={ocena.prosek} />
+          <Recenzije recenzije={usluga.recenzije} prosek={usluga.ocena.prosek} />
         </div>
 
         <KutijaCene usluga={usluga} />
