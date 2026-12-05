@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import NalogMeni from './nalog/NalogMeni'
 import Pocetna from './pages/Pocetna'
+import Prijava from './pages/Prijava'
 import Ponudjac from './pages/Ponudjac'
 import Usluga from './pages/Usluga'
 import Usluge from './pages/Usluge'
@@ -24,7 +26,10 @@ export default function App() {
           <span className="logo-znak" aria-hidden="true" />
           Turistički vodič Srbije
         </Link>
-        <BiracValute />
+        <div className="zaglavlje-desno">
+          <BiracValute />
+          <NalogMeni />
+        </div>
       </header>
       <Routes>
         <Route path="/" element={<Pocetna />} />
@@ -32,6 +37,8 @@ export default function App() {
         <Route path="/usluge/:slug" element={<Usluge />} />
         <Route path="/usluga/:slug" element={<Usluga />} />
         <Route path="/ponudjac/:slug" element={<Ponudjac />} />
+        <Route path="/prijava" element={<Prijava />} />
+        <Route path="/registracija" element={<Prijava registracija />} />
         <Route path="*" element={<main className="sadrzaj stranica"><p className="tiho">Stranica ne postoji.</p></main>} />
       </Routes>
       <footer className="podnozje">

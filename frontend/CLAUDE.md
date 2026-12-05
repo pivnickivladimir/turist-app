@@ -36,7 +36,13 @@ src/
     index.js              getGradovi/getUsluge/... i hookovi useGradovi, useKategorije, useUsluge(filter),
                           useUsluga(slug), usePonudjac(slug), useGrad(slug), useKategorija(id)
                           -> { status: 'ucitavanje' | 'ok' | 'greska' | 'idle', podaci, greska }
+    auth.js               registracija, prijava, ja. DEMO_PRIJAVA = true dok backend nema /api/auth (nalozi u localStorage)
+    token.js              JWT u localStorage; klijent.js ga šalje kao Authorization: Bearer
+  nalog/
+    NalogContext.jsx      useNalog(): korisnik, status (provera|gost|prijavljen), jePonudjac, prijavi, registruj, odjavi
+    NalogMeni.jsx         desno u zaglavlju: "Prijava" ili avatar + padajući meni (uloge, javni profil, odjava)
   pages/
+    Prijava.jsx           "/prijava" i "/registracija" (prop registracija); posle prijave vraća na location.state.od
     Pocetna.jsx           "/" i "/grad/:slug": mapa, plutajući panel, opis grada, spisak gradova, SveUsluge
     Usluge.jsx            "/usluge/:slug": hero slika grada sa fade-om, filteri po kategoriji, sortiranje
     Usluga.jsx            "/usluga/:slug": galerija, ponuđač, opis, uključeno, recenzije, KutijaCene
@@ -48,6 +54,7 @@ src/
     KarticaUsluge.jsx     kartica za pregled (props: prikaziGrad, animacija)
     SveUsluge.jsx         sekcija svih usluga na početnoj (3/2/1 kolona)
     Otkrij.jsx            animacija pojavljivanja pri skrolovanju (IntersectionObserver)
+    Polje.jsx             polje forme sa oznakom i greškom (greške iz ApiGreska.polja = fieldErrors)
     Stanje.jsx            Ucitavanje (skelet), Greska (404 -> "nije pronađen", ostalo -> "Pokušaj ponovo"), StanjeStranice
     Galerija.jsx, Lightbox.jsx, KutijaCene.jsx, Recenzije.jsx, Ocena.jsx, Avatar.jsx
   utils/
@@ -68,6 +75,7 @@ Oblik svih odgovora je u `../docs/API.md` i to je jedini izvor istine. Podaci se
 - U usluzi je `ponudjac` **ugnežđen objekat**: u listi kratak (slug, ime, boja, verifikovan), u detalju ceo, sa `ocena`. Avatar se pravi od inicijala, bez fotografija ljudi.
 - `ocena: { prosek, broj }` računa backend, za usluge i ponuđače. Cene po broju ljudi računa frontend (`utils/usluge.js`), a iznosi su u **RSD**.
 - Kategorije (**nisu konačne**, tim još odlučuje) stižu sa `/api/kategorije`, pa se filteri i oznake prave iz njih.
+- **Nalozi (dogovor tima):** svako se registruje kao turista, bez biranja uloge. Svaki korisnik može da postane i ponuđač tako što popuni profil ponuđača, pa dodaje svoje usluge. Ponuđač = `korisnik.ponudjac !== null` (slug profila), ne posebna uloga. Prijava je JWT. Detalji: „Nalozi i prijava“ u `../docs/API.md`.
 
 Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u podnožju. Fotografije su prave, sa Wikimedia Commons-a (slobodne licence), a autor i licenca se prikazuju u Lightbox-u.
 
@@ -93,8 +101,12 @@ Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u 
 
 ## Sledeći koraci (dogovoreno)
 
-1. Konačne kategorije usluga (čeka odluku tima).
-2. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
-3. Više fade prelaza između sekcija na početnoj stranici.
-4. Na telefonu je `KutijaCene` na dnu stranice usluge: razmotriti traku sa cenom koja je uvek vidljiva.
-5. Kasnije: kontakt/rezervacije (sada dugme samo prikazuje „uskoro“), pravi ponuđači, servis za mape.
+Stanje celog projekta, dogovor o nalozima, otvorena pitanja (nacrt/objava usluge, fotografije) i tačan sadržaj panela ponuđača: **`../CLAUDE.md`, „Stanje projekta i sledeći koraci“**.
+
+1. **Panel ponuđača** (`/panel`): sadržaj je opisan u `../CLAUDE.md`. Zaštićena ruta (gost ide na `/prijava` sa `state.od`), demo režim kao prijava dok backend ne napravi `/api/ja/...`.
+2. **Demo režim prijave je privremen**: kad backend napravi `/api/auth`, postavi `DEMO_PRIJAVA = false` u `src/api/auth.js` i obriši demo kod. Demo nalozi postoje samo u localStorage jednog pretraživača i ne prenose se na drugi računar.
+3. Konačne kategorije usluga (čeka odluku tima).
+4. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
+5. Više fade prelaza između sekcija na početnoj stranici.
+6. Na telefonu je `KutijaCene` na dnu stranice usluge: razmotriti traku sa cenom koja je uvek vidljiva.
+7. Kasnije: kontakt/rezervacije (sada dugme samo prikazuje „uskoro“), pravi ponuđači, servis za mape.

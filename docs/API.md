@@ -1,7 +1,9 @@
 # API ugovor: frontend ↔ backend
 
 Ovaj dokument opisuje **endpointe koje frontend očekuje od backenda** i tačan oblik JSON odgovora.
-Svi endpointi iz ovog dokumenta su napravljeni i frontend ih koristi preko `frontend/src/api/`.
+Javni endpointi (gradovi, kategorije, usluge, ponuđači) su napravljeni i frontend ih koristi preko
+`frontend/src/api/`. Endpointi označeni sa 🆕 (nalozi, prijava, usluge ponuđača) su dogovoreni, ali ih
+backend još nije napravio.
 Živi primer svakog polja su demo podaci u `backend/src/main/resources/seed/demo-podaci.json`.
 
 > Ako backend tim želi drugačiji oblik nekog odgovora, izmenite ovaj dokument u istom pull requestu,
@@ -17,8 +19,8 @@ Svi endpointi iz ovog dokumenta su napravljeni i frontend ih koristi preko `fron
   jedinstven `slug`, a endpointi za jedan entitet traže po slug-u. U odgovorima vratite oba polja.
 - **Cene su u RSD, kao ceo broj** (`3500`, ne `3500.00`). Frontend sam preračunava u valutu koju korisnik izabere.
 - **Datumi:** `YYYY-MM-DD` za datume (recenzije), ISO-8601 za vremena.
-- **Javni endpointi:** svi `GET` endpointi iz ovog dokumenta su javni (bez prijave). U `SecurityConfig`
-  treba ih dodati u `permitAll()`, jer je sada `anyRequest().authenticated()`.
+- **Javni endpointi:** `GET` za gradove, kategorije, usluge i ponuđače, kao i `POST /api/auth/registracija`
+  i `/api/auth/prijava`, rade bez prijave. Endpointi označeni sa 🔒 traže JWT token.
 - **Greške** vraćaju postojeći `ApiError` (`timestamp`, `status`, `error`, `message`, `fieldErrors`).
   Nepostojeći slug vraća `404`.
 - Kategorije usluga **još nisu konačne** (tim odlučuje). Zato ih frontend čita sa `/api/kategorije`,
@@ -34,6 +36,14 @@ Svi endpointi iz ovog dokumenta su napravljeni i frontend ih koristi preko `fron
 | GET | `/api/usluge` | `UslugaKratko[]` | početna (sve usluge), usluge grada, usluge ponuđača |
 | GET | `/api/usluge/{slug}` | `Usluga` | stranica jedne usluge |
 | GET | `/api/ponudjaci/{slug}` | `Ponudjac` | profil ponuđača |
+| POST | `/api/auth/registracija` | `Prijava` | registracija (🆕 backend još nema) |
+| POST | `/api/auth/prijava` | `Prijava` | prijava (🆕) |
+| GET | `/api/auth/ja` 🔒 | `Korisnik` | provera prijave pri otvaranju sajta (🆕) |
+| POST, PUT | `/api/ja/ponudjac` 🔒 | `Ponudjac` | „Postani ponuđač“, izmena profila (🆕) |
+| GET, POST | `/api/ja/usluge` 🔒 | `UslugaKratko[]`, `Usluga` | moje usluge, dodavanje usluge (🆕) |
+| PUT, DELETE | `/api/ja/usluge/{slug}` 🔒 | `Usluga`, — | izmena i brisanje svoje usluge (🆕) |
+
+🔒 = traži prijavu (JWT token, vidi „Nalozi i prijava“ ispod). Sve ostalo je javno.
 
 Parametri za `GET /api/usluge` (svi opcioni, mogu se kombinovati):
 
@@ -228,10 +238,157 @@ a `licenca` i `izvor` mogu biti `null`.
 
 ---
 
+## Nalozi i prijava 🆕
+
+> **Status:** dogovoreno, backend još nije napravio. Frontend do tada radi u demo režimu
+> (`DEMO_PRIJAVA` u `frontend/src/api/auth.js`): nalozi se čuvaju samo u pretraživaču.
+> Kad backend završi ove endpointe, frontend isključuje demo režim i ništa drugo se ne menja.
+
+### Dogovor tima
+
+1. **Svako se registruje kao korisnik (turista).** Pri registraciji se ne bira uloga.
+2. **Svaki korisnik može da postane i ponuđač**: popuni profil ponuđača („Postani ponuđač“),
+   a zatim dodaje svoje usluge. Isti nalog je i turista i ponuđač; turista ostaje sve što je bio.
+3. Profil ponuđača (`Ponudjac`) je vezan za nalog (`Ponudjac.korisnik`, već postoji u bazi), a usluge
+   za profil ponuđača. Korisnik menja i briše **samo svoje** usluge.
+4. **Prijava preko JWT tokena.**
+
+Posledica za model: ponuđač se prepoznaje po tome **da li nalog ima profil ponuđača**, ne po enum-u.
+`Korisnik.uloga` ostaje za razliku `TURISTA` / `ADMIN`; vrednost `PONUDJAC` više nije potrebna
+(backend može da je ukloni ili da je postavlja automatski uz profil, frontend je ne čita).
+
+### JWT
+
+- Prijava i registracija vraćaju `token`. Frontend ga čuva (localStorage) i šalje uz svaki 🔒 zahtev:
+  `Authorization: Bearer <token>`.
+- Predlog: token važi **7 dana**, u njemu je `id` korisnika (`sub`). Osvežavanje tokena za sada ne treba.
+- Bez tokena ili sa nevažećim/isteklim tokenom 🔒 endpoint vraća **401**. Frontend tada odjavljuje korisnika
+  i šalje ga na prijavu.
+- Zahtev za tuđu uslugu vraća **403**.
+
+### Korisnik
+
+Trenutno prijavljeni korisnik (`GET /api/auth/ja`, i deo odgovora prijave i registracije):
+
+```json
+{
+  "id": 7,
+  "ime": "Jelena Petrović",
+  "email": "jelena@primer.rs",
+  "uloga": "TURISTA",
+  "ponudjac": null
+}
+```
+
+| Polje | Tip | Napomena |
+|---|---|---|
+| `uloga` | `"TURISTA"` \| `"ADMIN"` | |
+| `ponudjac` | string \| null | **slug profila ponuđača**, ili `null` ako korisnik još nije ponuđač. Po ovom polju frontend zna da li da prikaže panel ponuđača. |
+
+Lozinka (ni heš) se **nikad** ne vraća.
+
+### `POST /api/auth/registracija`
+
+```json
+{ "ime": "Jelena Petrović", "email": "jelena@primer.rs", "lozinka": "tajna1234" }
+```
+
+Odgovor **201**, oblik `Prijava`:
+
+```json
+{ "token": "eyJhbGciOi...", "korisnik": { "id": 7, "ime": "Jelena Petrović", "email": "jelena@primer.rs", "uloga": "TURISTA", "ponudjac": null } }
+```
+
+Validacija (**400**, poruke u `fieldErrors`, ključ = naziv polja):
+- `ime`: obavezno, 2–100 znakova;
+- `email`: obavezan, ispravan format, **409** ako je već zauzet (poruka: „Nalog sa ovim emailom već postoji.“);
+- `lozinka`: najmanje **8 znakova**.
+
+Email se poredi bez obzira na velika i mala slova (`findByEmailIgnoreCase` već postoji).
+
+### `POST /api/auth/prijava`
+
+```json
+{ "email": "jelena@primer.rs", "lozinka": "tajna1234" }
+```
+
+Odgovor **200**, oblik `Prijava` (isto kao registracija). Pogrešan email ili lozinka vraća **401**
+sa porukom „Pogrešan email ili lozinka.“ (ista poruka za oba slučaja, da se ne otkriva koji email postoji).
+
+### `GET /api/auth/ja` 🔒
+
+Vraća `Korisnik`. Frontend ga poziva pri otvaranju sajta da proveri da li je sačuvani token još važeći.
+
+### `POST /api/ja/ponudjac` 🔒: „Postani ponuđač“
+
+Pravi profil ponuđača za prijavljenog korisnika.
+
+```json
+{
+  "ime": "Jelena P.",
+  "grad": "novi-sad",
+  "uloga": "Licencirana turistička vodičkinja",
+  "opis": "Rođena Novosađanka, vodim ture po Petrovaradinu i starom gradu.",
+  "jezici": ["srpski", "engleski"]
+}
+```
+
+- `ime`: ime za prikaz na profilu (može se razlikovati od imena naloga, npr. „Ana i Dejan“);
+- `grad`: slug grada; `uloga`: slobodan tekst (prikazuje se ispod imena); `jezici`: bar jedan.
+- Backend sam postavlja `slug` (iz `ime`, jedinstven), `clanOd` (tekuća godina), `verifikovan: false`
+  i `boja` (nasumično iz palete).
+
+Odgovor **201**: ceo `Ponudjac` (kao `GET /api/ponudjaci/{slug}`). Ako korisnik već ima profil: **409**.
+`GET /api/auth/ja` posle toga vraća `ponudjac` sa slug-om.
+
+`PUT /api/ja/ponudjac` 🔒 menja profil (isto telo), vraća **200** i `Ponudjac`. Slug se ne menja.
+
+### `/api/ja/usluge` 🔒: usluge prijavljenog ponuđača
+
+Sve traži da korisnik ima profil ponuđača; bez njega **403** („Prvo popunite profil ponuđača.“).
+
+- `GET /api/ja/usluge`: `UslugaKratko[]` svih usluga tog ponuđača.
+- `POST /api/ja/usluge`: nova usluga, odgovor **201** i pun oblik `Usluga`.
+- `PUT /api/ja/usluge/{slug}`: izmena (isto telo kao POST), **200** i `Usluga`. Tuđa usluga: **403**.
+- `DELETE /api/ja/usluge/{slug}`: brisanje, **204**. Tuđa usluga: **403**.
+
+Telo za POST i PUT (polja kao u punom obliku usluge, bez onih koje računa ili postavlja backend):
+
+```json
+{
+  "naziv": "Tura kroz Petrovaradinsku tvrđavu",
+  "kategorija": "vodic",
+  "grad": "novi-sad",
+  "kratakOpis": "Podzemni hodnici, sat koji kasni i najlepši pogled na Dunav.",
+  "opis": ["Prvi pasus...", "Drugi pasus..."],
+  "trajanje": { "vrednost": 2.5, "jedinica": "h", "minimum": false },
+  "ukljuceno": ["Ulaznica za podzemne hodnike"],
+  "cene": [
+    { "oznaka": "1 osoba", "min": 1, "max": 1, "iznos": 3000, "po": "osoba" },
+    { "oznaka": "2–8 osoba", "min": 2, "max": 8, "iznos": 2500, "po": "osoba" }
+  ]
+}
+```
+
+- Backend postavlja `slug` (iz `naziv`), `ponudjac` (prijavljeni korisnik), `ocena` i prazne `recenzije`.
+- `slike`: za sada **prazan niz** (otpremanje fotografija još nije dogovoreno); frontend prikazuje zamenu.
+- Validacija (**400** sa `fieldErrors`): `naziv`, `kategorija`, `grad`, `kratakOpis` obavezni; `opis` bar jedan
+  pasus; `cene` bar jedan stepen, stepeni se ne preklapaju, `min ≤ max`, `iznos > 0`.
+
+> **Otvoreno pitanje (predlog, čeka potvrdu tima): nacrt pa objava.**
+> Usluga dobija polje `objavljena: boolean`, podrazumevano `false` za nove usluge (demo usluge su objavljene).
+> Javni `GET /api/usluge` i `GET /api/usluge/{slug}` vraćaju samo objavljene; `GET /api/ja/usluge` vraća sve
+> usluge ponuđača, sa poljem `objavljena`. Ponuđač objavljuje i sklanja uslugu kroz `PUT /api/ja/usluge/{slug}`
+> (isto telo + `objavljena`). Ako tim prihvati, ovaj blok se briše, a polje se upisuje u ugovor iznad.
+> Dok se ne odluči, backend može da napravi endpointe bez ovog polja (nova usluga je odmah javna).
+
+---
+
 ## Šta još nije u ugovoru (dogovaramo kasnije)
 
-- Prijava i registracija (turista, ponuđač); `SecurityConfig` već ostavlja `/api/auth/**` javnim.
 - Kontakt sa ponuđačem i rezervacije (na frontendu je sada dugme koje prikazuje „uskoro“).
-- Pisanje recenzija, dodavanje i izmena usluga od strane ponuđača.
-- Postavljanje fotografija.
+- Pisanje recenzija.
+- Postavljanje fotografija (za usluge i, eventualno, profil).
+- Verifikacija ponuđača i administracija (uloga `ADMIN`).
+- Zaboravljena lozinka, potvrda emaila.
 - Paginacija i pretraga usluga po tekstu.
