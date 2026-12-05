@@ -35,7 +35,7 @@ export default function App() {
       <header className="zaglavlje">
         <Link to="/" className="logo">
           <img className="logo-znak" src="/logo-kapija.svg" alt="" aria-hidden="true" />
-          Kapija
+          <span className="logo-naziv">Kapija</span>
         </Link>
         <div className="zaglavlje-desno">
           <BiracValute />
