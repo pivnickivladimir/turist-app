@@ -1,0 +1,81 @@
+package com.pasijans.turist.dto;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * Oblici JSON odgovora javnog API-ja, tacno po docs/API.md.
+ * Nazivi polja prate ugovor sa frontendom, pa se ponegde razlikuju od entiteta
+ * (npr. Grad.wikiNaslov -> "wiki", Ponudjac.zanimanje -> "uloga", Kategorija.slug -> "id").
+ */
+public final class ApiDto {
+
+	private ApiDto() {
+	}
+
+	public record GradDto(Long id, String slug, String naziv, String wiki, Double lat, Double lng) {
+	}
+
+	/** {@code id} je kratak kod kategorije (npr. "vodic"), ne id iz baze. */
+	public record KategorijaDto(String id, String naziv, String jednina, String ikona) {
+	}
+
+	/** Prosek i broj recenzija; prosek je 0 kada recenzija nema. */
+	public record OcenaDto(double prosek, long broj) {
+
+		public static final OcenaDto NEMA = new OcenaDto(0, 0);
+
+		public static OcenaDto of(Double prosek, Long broj) {
+			if (broj == null || broj == 0 || prosek == null) {
+				return NEMA;
+			}
+			double zaokruzen = BigDecimal.valueOf(prosek).setScale(2, RoundingMode.HALF_UP).doubleValue();
+			return new OcenaDto(zaokruzen, broj);
+		}
+	}
+
+	/** Ceo ponudjac (profil i detalj usluge). */
+	public record PonudjacDto(Long id, String slug, String ime, String grad, String uloga, String opis,
+			List<String> jezici, Integer clanOd, boolean verifikovan, String boja, OcenaDto ocena) {
+	}
+
+	/** Ponudjac ugnezden u kartici usluge. */
+	public record PonudjacKratkoDto(String slug, String ime, String boja, boolean verifikovan) {
+	}
+
+	/**
+	 * @param vrednost ceo broj (3) ili decimalan (3.5)
+	 * @param jedinica "h" | "dan" | "noc"
+	 */
+	public record TrajanjeDto(Number vrednost, String jedinica, boolean minimum) {
+	}
+
+	/**
+	 * @param iznos RSD, ceo broj
+	 * @param po    "osoba" | "grupa" | "noc"
+	 */
+	public record CenaDto(String oznaka, int min, int max, long iznos, String po) {
+	}
+
+	public record SlikaDto(String url, String autor, String licenca, String izvor) {
+	}
+
+	public record RecenzijaDto(Long id, String autor, String zemlja, LocalDate datum, int ocena, String tekst,
+			List<SlikaDto> slike) {
+	}
+
+	/** Kratak oblik usluge za kartice (GET /api/usluge); slike sadrze samo naslovnu. */
+	public record UslugaKratkoDto(Long id, String slug, String naziv, String kategorija, String grad,
+			PonudjacKratkoDto ponudjac, String kratakOpis, TrajanjeDto trajanje, List<CenaDto> cene,
+			List<SlikaDto> slike, OcenaDto ocena) {
+	}
+
+	/** Pun oblik usluge (GET /api/usluge/{slug}): ceo ponudjac, sve slike, opis, ukljuceno, recenzije. */
+	public record UslugaDto(Long id, String slug, String naziv, String kategorija, String grad,
+			PonudjacDto ponudjac, String kratakOpis, TrajanjeDto trajanje, List<CenaDto> cene,
+			List<SlikaDto> slike, OcenaDto ocena, List<String> opis, List<String> ukljuceno,
+			List<RecenzijaDto> recenzije) {
+	}
+}
