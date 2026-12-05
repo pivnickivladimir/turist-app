@@ -48,6 +48,7 @@ public class SecurityConfig {
 			PUTANJA.matcher(HttpMethod.GET, "/api/kategorije/**"),
 			PUTANJA.matcher(HttpMethod.GET, "/api/usluge/**"),
 			PUTANJA.matcher(HttpMethod.GET, "/api/ponudjaci/**"),
+			PUTANJA.matcher(HttpMethod.GET, "/api/promocije"),
 			PUTANJA.matcher(HttpMethod.GET, "/api/ugovor-ponudjaca"));
 
 	@Value("${app.cors.allowed-origins}")

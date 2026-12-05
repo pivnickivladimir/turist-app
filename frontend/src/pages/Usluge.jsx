@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { useGradovi, useKategorije, useUsluge } from '../api'
+import { useGradovi, useKategorije, usePromovisane, useUsluge } from '../api'
 import KarticaUsluge from '../components/KarticaUsluge'
 import { Greska, StanjeStranice, Ucitavanje } from '../components/Stanje'
 import { pocetnaCena } from '../utils/usluge'
@@ -25,11 +25,22 @@ export default function Usluge() {
   const [kategorija, setKategorija] = useState('sve')
   const [sort, setSort] = useState('preporuceno')
 
+  const promo = usePromovisane(grad?.slug).podaci
+  const preporuceno = promo?.preporuceno ?? []
+
   const sve = useMemo(() => uslugeStanje.podaci ?? [], [uslugeStanje.podaci])
-  const prikazane = useMemo(
-    () => sve.filter((u) => kategorija === 'sve' || u.kategorija === kategorija).sort(SORTIRANJA[sort]),
-    [sve, kategorija, sort],
+  // Plaćena promocija u listi: poseban red na vrhu (van sortiranja, nasumičan redosled sa backenda),
+  // a te usluge se ne ponavljaju u običnoj listi ispod.
+  const promovisane = useMemo(
+    () => (promo?.lista ?? []).filter((u) => kategorija === 'sve' || u.kategorija === kategorija),
+    [promo, kategorija],
   )
+  const prikazane = useMemo(() => {
+    const izdvojene = new Set(promovisane.map((u) => u.slug))
+    return sve
+      .filter((u) => (kategorija === 'sve' || u.kategorija === kategorija) && !izdvojene.has(u.slug))
+      .sort(SORTIRANJA[sort])
+  }, [sve, kategorija, sort, promovisane])
   const prazno = uslugeStanje.status === 'ok' && sve.length === 0
 
   // Kad u gradu nema usluga, predlažemo gradove u kojima ih ima.
@@ -60,6 +71,14 @@ export default function Usluge() {
         {sve.length > 0 && (
           <>
             <p className="tiho podnaslov">{brojPonuda(sve.length)}</p>
+            {preporuceno.length > 0 && (
+              <section className="preporuceno" aria-labelledby="preporuceno-naslov">
+                <h2 id="preporuceno-naslov">✨ Preporučeno u gradu {grad.naziv}</h2>
+                <div className="mreza-usluga">
+                  {preporuceno.map((u) => <KarticaUsluge key={u.slug} usluga={u} oznaka="Preporučeno" animacija={false} />)}
+                </div>
+              </section>
+            )}
             <div className="filteri">
               <div className="tabovi" role="tablist">
                 {[{ id: 'sve', naziv: 'Sve', ikona: '' }, ...kategorije].map((k) => {
@@ -88,6 +107,13 @@ export default function Usluge() {
               </label>
             </div>
 
+            {promovisane.length > 0 && (
+              <div className="mreza-usluga red-promovisanih" key={`promo-${kategorija}`} aria-label="Promovisane usluge">
+                {promovisane.map((u, i) => (
+                  <KarticaUsluge key={u.slug} usluga={u} oznaka="Promovisano" style={{ animationDelay: `${i * 60}ms` }} />
+                ))}
+              </div>
+            )}
             <div className="mreza-usluga" key={kategorija + sort}>
               {prikazane.map((u, i) => (
                 <KarticaUsluge key={u.slug} usluga={u} style={{ animationDelay: `${i * 60}ms` }} />

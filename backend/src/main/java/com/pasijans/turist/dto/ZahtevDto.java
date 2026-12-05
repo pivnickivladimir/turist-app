@@ -234,4 +234,17 @@ public final class ZahtevDto {
 			@Size(max = 500, message = "Najviše 500 znakova.")
 			String napomena) {
 	}
+
+	/** POST /api/ja/ponudjac/promocije. Trajanje (7 ili 30 dana) i vlasnistvo usluge proverava servis. */
+	public record PromocijaZahtev(
+			@NotBlank(message = "Izaberite uslugu.")
+			String usluga,
+
+			@NotBlank(message = "Izaberite vrstu promocije.")
+			@Pattern(regexp = "lista|grad", message = "Vrsta promocije je \"lista\" ili \"grad\".")
+			String tip,
+
+			@NotNull(message = "Izaberite trajanje.")
+			Integer dana) {
+	}
 }

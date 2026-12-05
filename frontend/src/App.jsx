@@ -10,6 +10,8 @@ import Omiljene from './pages/Omiljene'
 import Nalog, { NalogProfil } from './pages/Nalog'
 import Pocetna from './pages/Pocetna'
 import PostaniPonudjac from './pages/PostaniPonudjac'
+import PromocijaUsluge from './pages/PromocijaUsluge'
+import AdminPromocije from './pages/AdminPromocije'
 import Prijava from './pages/Prijava'
 import { MojeRezervacije, RezervacijeGostiju } from './pages/Rezervacije'
 import Ponudjac from './pages/Ponudjac'
@@ -56,11 +58,13 @@ export default function App() {
           <Route path="usluge" element={<ZasticenaRuta uloga="PONUDJAC"><MojeUsluge /></ZasticenaRuta>} />
           <Route path="usluge/nova" element={<ZasticenaRuta uloga="PONUDJAC"><FormaUsluge /></ZasticenaRuta>} />
           <Route path="usluge/:slug" element={<ZasticenaRuta uloga="PONUDJAC"><FormaUsluge /></ZasticenaRuta>} />
+          <Route path="usluge/:slug/promocija" element={<ZasticenaRuta uloga="PONUDJAC"><PromocijaUsluge /></ZasticenaRuta>} />
         </Route>
         <Route path="/postani-ponudjac" element={<ZasticenaRuta><PostaniPonudjac /></ZasticenaRuta>} />
         <Route path="/admin/zahtevi" element={<ZasticenaRuta uloga="ADMIN"><AdminZahtevi /></ZasticenaRuta>} />
         <Route path="/admin/usluge" element={<ZasticenaRuta uloga="ADMIN"><AdminUsluge /></ZasticenaRuta>} />
         <Route path="/admin/usluge/:slug" element={<ZasticenaRuta uloga="ADMIN"><AdminUsluga /></ZasticenaRuta>} />
+        <Route path="/admin/promocije" element={<ZasticenaRuta uloga="ADMIN"><AdminPromocije /></ZasticenaRuta>} />
         <Route path="/admin/zahtevi/:id" element={<ZasticenaRuta uloga="ADMIN"><AdminZahtev /></ZasticenaRuta>} />
         <Route path="*" element={<main className="sadrzaj stranica"><p className="tiho">Stranica ne postoji.</p></main>} />
       </Routes>

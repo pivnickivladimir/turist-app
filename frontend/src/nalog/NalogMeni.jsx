@@ -74,6 +74,9 @@ export default function NalogMeni() {
               <Link role="menuitem" to="/admin/usluge" onClick={zatvori}>
                 Usluge na odobrenju
               </Link>
+              <Link role="menuitem" to="/admin/promocije" onClick={zatvori}>
+                Promocije
+              </Link>
             </>
           )}
           <button

@@ -39,6 +39,7 @@ napravljeni. Endpointi označeni sa 🆕 (`PUT /api/ja/ponudjac`) su dogovoreni,
 | GET | `/api/usluge` | `UslugaKratko[]` | početna (sve usluge), usluge grada, usluge ponuđača |
 | GET | `/api/usluge/{slug}` | `Usluga` | stranica jedne usluge |
 | GET | `/api/ponudjaci/{slug}` | `Ponudjac` | profil ponuđača |
+| GET | `/api/promocije?grad={slug}` | `Promovisane` | usluge grada: blok „Preporučeno“ i red „Promovisano“ |
 | POST | `/api/auth/registracija` | `Prijava` | registracija |
 | POST | `/api/auth/prijava` | `Prijava` | prijava |
 | GET | `/api/auth/ja` 🔒 | `Korisnik` | provera prijave pri otvaranju sajta |
@@ -50,6 +51,11 @@ napravljeni. Endpointi označeni sa 🆕 (`PUT /api/ja/ponudjac`) su dogovoreni,
 | POST | `/api/ja/rezervacije/{id}/otkazi`, `/plati` 🔒 | `Rezervacija` | otkazivanje, demo plaćanje |
 | GET | `/api/ja/ponudjac/rezervacije` 🔒🧭 | `Rezervacija[]` | Moj nalog → Rezervacije gostiju |
 | POST | `/api/ja/ponudjac/rezervacije/{id}/prihvati`, `/odbij` 🔒🧭 | `Rezervacija` | odluka ponuđača |
+| GET, POST | `/api/ja/ponudjac/promocije` 🔒🧭 | `Promocija[]`, `Promocija` | promocije ponuđača, zahtev za promociju |
+| GET | `/api/ja/ponudjac/promocije/ponuda/{slug}` 🔒🧭 | `PonudaPromocije` | cenik i slobodna mesta za uslugu |
+| POST | `/api/ja/ponudjac/promocije/{id}/otkazi` 🔒🧭 | `Promocija` | otkazivanje zahteva pre uključenja |
+| GET | `/api/admin/promocije?status=` 🔒👑 | `Promocija[]` | admin: zahtevi i aktivne promocije |
+| POST | `/api/admin/promocije/{id}/ukljuci`, `/odbij`, `/iskljuci` 🔒👑 | `Promocija` | admin: posle uplate, odbijanje, prevremeno gašenje |
 | GET | `/api/ugovor-ponudjaca` | `Ugovor` | tekst ugovora u formi „Postani davalac usluga“ |
 | GET, POST | `/api/ja/zahtev-ponudjaca` 🔒 | `ZahtevPonudjaca` | „Postani davalac usluga“: slanje zahteva i njegov status |
 | GET | `/api/admin/zahtevi` 🔒👑 | `ZahtevPonudjacaKratko[]` | admin: lista zahteva |
@@ -671,18 +677,13 @@ ovaj endpoint će dobiti njegov token/sesiju umesto toga; oblik `Rezervacija` os
 
 ---
 
-## Šta još nije u ugovoru (dogovaramo kasnije)
+## Promocija
 
-- Pravo plaćanje karticom (platni servis i nalog trgovca), otkazivanje plaćene rezervacije uz povraćaj novca,
-  podsetnici i obaveštenja emailom.
-- Plaćena promocija usluga (dogovor tima, cene ispod).
-- Pisanje recenzija.
-- Postavljanje fotografija (za usluge i, eventualno, profil).
-- Ostala administracija (uloga `ADMIN`): sakrivanje usluga, blokiranje naloga, dodela uloge `ADMIN` iz aplikacije.
-- Zaboravljena lozinka, potvrda emaila.
-- Paginacija i pretraga usluga po tekstu.
+Ponuđač plaća da njegova usluga bude istaknuta. **Faza 1 (sada):** ponuđač pošalje zahtev i uplati ručno, sa pozivom
+na broj iz zahteva (`poziv`, npr. `PROMO-000012`); admin posle uplate uključi promociju. Promocija važi od trenutka
+uključenja narednih 7 ili 30 dana.
 
-### Plaćena promocija (dogovor tima, decembar 2026)
+### Cenik i pravila (dogovor tima, decembar 2026)
 
 | Promocija | 7 dana | 30 dana |
 |---|---|---|
@@ -693,3 +694,83 @@ ovaj endpoint će dobiti njegov token/sesiju umesto toga; oblik `Rezervacija` os
   među njima je redosled nasumičan (rotacija).
 - U listi: najviše 5 promovisanih po kategoriji u gradu.
 - Faza 1: admin uključuje promociju posle ručne uplate. Faza 2: plaćanje karticom.
+- Mesta se proveravaju pri **uključenju** (admin dobija **409** ako je popunjeno). Ponuđač vidi slobodna mesta u
+  ceniku (`slobodno`), ali to nije rezervacija mesta.
+- Jedna usluga može imati najviše jedan zahtev na čekanju ili jednu aktivnu promociju iste vrste (inače **409**).
+- Promovisati se može samo objavljena usluga (`ODOBRENA`, aktivna). Promocije se brišu zajedno sa uslugom.
+- Usluga koja privremeno nije javna ne prikazuje se ni u promociji, ali mesto ostaje zauzeto.
+
+### `GET /api/promocije?grad={slug}` (javno): `Promovisane`
+
+```json
+{ "preporuceno": [ /* UslugaKratko, najviše 3 */ ], "lista": [ /* UslugaKratko, najviše 5 po kategoriji */ ] }
+```
+
+Obe liste su nasumičnim redom pri svakom zahtevu. Frontend: `preporuceno` je blok „Preporučeno“ iznad filtera na
+stranici usluga grada; iz `lista` uzima one iz izabrane kategorije (ili sve) i prikazuje ih kao red „Promovisano“
+na vrhu, van sortiranja, a te usluge izostavlja iz obične liste ispod. Bez `grad`: obe liste su prazne.
+
+### Ponuđač 🧭
+
+- `GET /api/ja/ponudjac/promocije`: `Promocija[]` svih njegovih usluga, poslednji zahtev prvi.
+- `GET /api/ja/ponudjac/promocije/ponuda/{slug}`: `PonudaPromocije` za svoju uslugu (tuđa: **403**, nepostojeća: **404**).
+  ```json
+  {
+    "usluga": { "slug": "...", "naziv": "...", "grad": "novi-sad", "kategorija": "priroda", "slika": null },
+    "opcije": [
+      { "tip": "lista", "dana": 7, "cena": 990, "mesta": 5, "slobodno": 4 },
+      { "tip": "lista", "dana": 30, "cena": 2990, "mesta": 5, "slobodno": 4 },
+      { "tip": "grad", "dana": 7, "cena": 2490, "mesta": 3, "slobodno": 0 },
+      { "tip": "grad", "dana": 30, "cena": 9990, "mesta": 3, "slobodno": 0 }
+    ],
+    "promocije": [ /* Promocija[] ove usluge */ ]
+  }
+  ```
+- `POST /api/ja/ponudjac/promocije`: `{ "usluga": "slug", "tip": "lista" | "grad", "dana": 7 | 30 }` → **201** `Promocija`
+  (`NA_CEKANJU`). Greške: 400 (`tip`, `dana`), 403 tuđa usluga, 409 usluga nije objavljena ili već ima otvorenu
+  promociju te vrste (poruka i u `fieldErrors.tip`).
+- `POST /api/ja/ponudjac/promocije/{id}/otkazi`: samo `NA_CEKANJU`, inače **409**.
+
+### Admin 👑
+
+- `GET /api/admin/promocije?status=NA_CEKANJU` (najstariji prvi) | `AKTIVNA` | `ISTEKLA` | `ODBIJENA` | `OTKAZANA`;
+  bez `status`: sve, poslednji zahtev prvi.
+- `POST /api/admin/promocije/{id}/ukljuci`: posle uplate; `pocetak` = sada, `kraj` = sada + `dana`. Samo `NA_CEKANJU`;
+  **409** ako je usluga u međuvremenu skinuta ili su mesta popunjena.
+- `POST /api/admin/promocije/{id}/odbij`: `{ "razlog": "..." }`, samo `NA_CEKANJU`.
+- `POST /api/admin/promocije/{id}/iskljuci`: aktivnu promociju završava odmah (`kraj` = sada, status `ISTEKLA`).
+
+### `Promocija`
+
+```json
+{
+  "id": 12,
+  "status": "AKTIVNA",
+  "tip": "grad",
+  "dana": 30,
+  "cena": 9990,
+  "poziv": "PROMO-000012",
+  "usluga": { "slug": "kalemegdan-dorcol", "naziv": "Kalemegdan i Dorćol", "grad": "beograd", "kategorija": "znamenitosti", "slika": null },
+  "ponudjac": { "slug": "marko-petrovic", "ime": "Marko Petrović", "boja": "#2f6f3e", "verifikovan": true },
+  "poslato": "2026-12-05T18:21:55Z",
+  "pocetak": "2026-12-05T18:30:00Z",
+  "kraj": "2027-01-04T18:30:00Z",
+  "razlogOdbijanja": null
+}
+```
+
+- `status`: `NA_CEKANJU` (čeka uplatu i admina) | `AKTIVNA` | `ISTEKLA` | `ODBIJENA` | `OTKAZANA` (ponuđač otkazao).
+- `cena` je u dinarima i čuva se pri zahtevu. `usluga` ima isti oblik kao u `Rezervacija`.
+
+---
+
+## Šta još nije u ugovoru (dogovaramo kasnije)
+
+- Pravo plaćanje karticom (platni servis i nalog trgovca), otkazivanje plaćene rezervacije uz povraćaj novca,
+  podsetnici i obaveštenja emailom.
+- Promocija, faza 2: plaćanje karticom umesto ručne uplate.
+- Pisanje recenzija.
+- Postavljanje fotografija (za usluge i, eventualno, profil).
+- Ostala administracija (uloga `ADMIN`): sakrivanje usluga, blokiranje naloga, dodela uloge `ADMIN` iz aplikacije.
+- Zaboravljena lozinka, potvrda emaila.
+- Paginacija i pretraga usluga po tekstu.

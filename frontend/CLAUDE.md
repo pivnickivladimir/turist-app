@@ -39,6 +39,7 @@ src/
                           -> { status: 'ucitavanje' | 'ok' | 'greska' | 'idle', podaci, greska }
     auth.js               registracija, prijava, ja, izmeniProfil (PUT /api/auth/ja), promeniLozinku, punoIme(korisnik)
     omiljene.js           omiljene (/api/ja/omiljene): lista, dodaj, ukloni
+    promocije.js          promocija: ponuđač (/api/ja/ponudjac/promocije: ponuda, zahtev, otkaži) i admin (/api/admin/promocije); javno usePromovisane(grad) u index.js
     rezervacije.js        rezervacije turiste (/api/ja/rezervacije: nova, otkaži, plati) i ponuđača (/api/ja/ponudjac/rezervacije), nazivi statusa
     usluge.js             moje usluge (/api/ja/usluge) i admin odobravanje (/api/admin/usluge), NAZIV_STATUSA_USLUGE
     zahtevPonudjaca.js    zahtev za davaoca usluga (multipart FormData) i admin: lista, detalj, dokument (blob), odobri, odbij
@@ -51,14 +52,16 @@ src/
   pages/
     Prijava.jsx           "/prijava" i "/registracija" (prop registracija); posle prijave vraća na location.state.od
     Pocetna.jsx           "/" i "/grad/:slug": mapa, plutajući panel, opis grada, spisak gradova, SveUsluge
-    Usluge.jsx            "/usluge/:slug": hero slika grada sa fade-om, filteri po kategoriji, sortiranje
+    Usluge.jsx            "/usluge/:slug": hero slika grada sa fade-om, blok „Preporučeno“, red „Promovisano“ (van sortiranja), filteri, sortiranje
     Usluga.jsx            "/usluga/:slug": galerija, ponuđač, opis, uključeno, recenzije, KutijaCene
     Ponudjac.jsx          "/ponudjac/:slug": profil ponuđača i njegove usluge
     Nalog.jsx             "/nalog" (Moj nalog): okvir (zaglavlje, tabovi kao NavLink, <Outlet/>) i NalogProfil; nov tab = TABOVI + ugnežđena ruta u App.jsx
     Omiljene.jsx          "/nalog/omiljene" (tab): kartice omiljenih usluga
     Rezervacije.jsx       "/nalog/rezervacije" (MojeRezervacije: otkaži, plati) i "/nalog/rezervacije-gostiju" (RezervacijeGostiju: prihvati, odbij);
                           DemoPlacanje: modal (portal) sa unapred popunjenom karticom, prima bilo šta, podaci se ne šalju
-    MojeUsluge.jsx        "/nalog/usluge" (tab, samo ponuđač): lista sa statusom, izmena, brisanje
+    MojeUsluge.jsx        "/nalog/usluge" (tab, samo ponuđač): lista sa statusom, izmena, brisanje, „Promoviši“ i oznaka aktivne promocije
+    PromocijaUsluge.jsx   "/nalog/usluge/:slug/promocija": cenik (slobodna mesta), zahtev, poziv na broj, promocije usluge
+    AdminPromocije.jsx    "/admin/promocije": čekaju uplatu / aktivne / istekle; uključi (posle uplate), odbij, isključi; ocistiKes(['/promocije'])
     FormaUsluge.jsx       "/nalog/usluge/nova" i "/nalog/usluge/:slug": forma usluge (pasusi, stepeni cena sa proverom preklapanja)
     AdminUsluge.jsx       "/admin/usluge" i "/admin/usluge/:slug": usluge na odobrenju, odobri/odbij
     PostaniPonudjac.jsx   "/postani-ponudjac": forma zahteva (profil, fizičko/pravno lice, dokumenti, ugovor) ili status zahteva
@@ -67,7 +70,7 @@ src/
     MapaSrbije.jsx        Leaflet mapa, HTML (divIcon) markeri, Kamera (flyTo sa pomerajem zbog panela)
     Pretraga.jsx          pretraga gradova (normalizacija dijakritika)
     OpisGrada.jsx         opis sa Wikipedije
-    KarticaUsluge.jsx     kartica za pregled (props: prikaziGrad, animacija); omotač .kartica-omot drži Link i srce (dugme ne sme u <a>)
+    KarticaUsluge.jsx     kartica za pregled (props: prikaziGrad, animacija, oznaka = 'Promovisano' | 'Preporučeno'); omotač .kartica-omot drži Link i srce (dugme ne sme u <a>)
     SrceOmiljeno.jsx      srce „prati uslugu“ (varijanta: kartica | detalj); gost ide na prijavu
     SveUsluge.jsx         sekcija svih usluga na početnoj (3/2/1 kolona)
     Otkrij.jsx            animacija pojavljivanja pri skrolovanju (IntersectionObserver)
@@ -119,6 +122,7 @@ Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u 
 - **CARTO pločice sada traže API ključ** (vodeni žig „API KEY REQUIRED“). Koristi se `tile.openstreetmap.org` sa CSS filterom. OSM besplatne pločice nisu za komercijalni saobraćaj, pa pre produkcije treba izabrati servis (MapTiler, Stadia, CARTO sa ključem).
 - Wikipedia API vraća 429 kod mnogo zahteva zaredom. Za korisnike to nije problem (jedan zahtev po gradu), ali u skriptama treba praviti pauze.
 - Na računaru korisnika port 5173 ume da drži dev server **starog** projekta (`Documents\turisticki-vodic`, pre spajanja sa repoom). Ako `/api` vraća HTML umesto JSON-a, proveri komandnu liniju procesa na tom portu.
+- **Vite ponekad ne primeti izmenu fajla napisanog skriptom (node/sed)** i servira staru verziju (simptom: „does not provide an export named …“, a `npm run build` prolazi). Rešenje: `touch` izmenjenih fajlova (`git status`), pa osveži stranicu.
 - **Vite dev server ume da zadrži zastareo keš** posle `npm install` ili većih prepisivanja fajlova (simptomi: „more than one copy of React“, „does not provide an export named 'default'“, prazna stranica). Rešenje: ugasi proces i pokreni `npm run dev -- --force`. `TaskStop` ne gasi uvek node proces, pa proveri port 5173 (`Get-NetTCPConnection -LocalPort 5173`).
 - Vizuelna provera: headless Edge (`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`) preko puppeteer-core iz scratchpad foldera. **Pokretati iz PowerShell-a**, jer iz Git Bash-a Edge ne može da se pokrene. U PowerShell `Get-Content`/`Set-Content` kvare UTF-8 (š, đ...), pa skripte menjaj kroz Bash.
 - Git radni tok: grana `main` je zajednička. Svaka izmena ide na svoju granu, pa pull request na GitHub-u (bez `gh` CLI-ja, PR se otvara preko sajta). Pre nove grane: `git checkout main` i `git pull`.

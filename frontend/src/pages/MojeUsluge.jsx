@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useKategorijePoId, useNazivGrada } from '../api'
 import { ocistiKes } from '../api/klijent'
+import { mojePromocije, NAZIV_TIPA } from '../api/promocije'
 import { mojeUsluge, NAZIV_STATUSA_USLUGE, obrisiUslugu } from '../api/usluge'
 import OznakaStatusa from '../components/OznakaStatusa'
 import { Greska, Ucitavanje } from '../components/Stanje'
@@ -14,6 +15,8 @@ import { useValuta } from '../valuta/ValutaContext'
 // "/nalog/usluge" (tab Moje usluge, samo ponuđač): sve usluge ponuđača sa statusom odobrenja.
 export default function MojeUsluge() {
   const lista = useUcitavanje(mojeUsluge)
+  // Promocije služe samo za oznaku u redu; ako se ne učitaju, lista usluga radi i bez njih.
+  const promocije = useUcitavanje(mojePromocije).podaci ?? []
   const location = useLocation()
   // Poruka posle čuvanja forme (navigate sa state.poruka).
   const poruka = location.state?.poruka
@@ -41,7 +44,8 @@ export default function MojeUsluge() {
       {lista.status === 'ok' && lista.podaci.length > 0 && (
         <ul className="lista-mojih-usluga">
           {lista.podaci.map((u) => (
-            <RedUsluge key={u.slug} usluga={u} posleBrisanja={lista.osvezi} />
+            <RedUsluge key={u.slug} usluga={u} posleBrisanja={lista.osvezi}
+              promocije={promocije.filter((p) => p.usluga.slug === u.slug && (p.status === 'AKTIVNA' || p.status === 'NA_CEKANJU'))} />
           ))}
         </ul>
       )}
@@ -49,7 +53,7 @@ export default function MojeUsluge() {
   )
 }
 
-function RedUsluge({ usluga: u, posleBrisanja }) {
+function RedUsluge({ usluga: u, posleBrisanja, promocije }) {
   const kategorijaPoId = useKategorijePoId()
   const nazivGrada = useNazivGrada()
   const { formatCena } = useValuta()
@@ -92,10 +96,16 @@ function RedUsluge({ usluga: u, posleBrisanja }) {
             <strong>Razlog odbijanja:</strong> {u.razlogOdbijanja} Ispravite uslugu i sačuvajte je, pa ide ponovo na odobrenje.
           </p>
         )}
+        {promocije.map((p) => (
+          <p key={p.id} className={`red-usluge-promocija mali${p.status === 'AKTIVNA' ? ' aktivna' : ''}`}>
+            📣 {NAZIV_TIPA[p.tip]}: {p.status === 'AKTIVNA' ? `aktivna do ${datum(p.kraj)}` : `čeka uplatu (${p.poziv})`}
+          </p>
+        ))}
         {brisanje.greska && <p className="polje-greska">{brisanje.greska}</p>}
       </div>
       <div className="red-usluge-akcije">
         {u.status === 'ODOBRENA' && <Link className="dugme dugme-sporedno" to={`/usluga/${u.slug}`}>Pogledaj</Link>}
+        {u.status === 'ODOBRENA' && <Link className="dugme dugme-sporedno" to={`/nalog/usluge/${u.slug}/promocija`}>📣 Promoviši</Link>}
         <Link className="dugme dugme-sporedno" to={`/nalog/usluge/${u.slug}`}>Izmeni</Link>
         <button className="dugme dugme-sporedno dugme-opasno" onClick={obrisi} disabled={brisanje.radi}>Obriši</button>
       </div>

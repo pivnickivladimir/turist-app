@@ -7,7 +7,8 @@ import SrceOmiljeno from './SrceOmiljeno'
 import ZamenskaSlika from './ZamenskaSlika'
 
 // usluga: kratak oblik iz GET /api/usluge (ponuđač je ugnežđen, ocenu računa backend).
-export default function KarticaUsluge({ usluga, style, prikaziGrad = false, animacija = true }) {
+// oznaka: npr. 'Promovisano' ili 'Preporučeno' (plaćena promocija), prikazuje se preko slike.
+export default function KarticaUsluge({ usluga, style, prikaziGrad = false, animacija = true, oznaka }) {
   const { formatCena } = useValuta()
   const kategorija = useKategorija(usluga.kategorija)
   const grad = useGrad(usluga.grad)
@@ -15,13 +16,14 @@ export default function KarticaUsluge({ usluga, style, prikaziGrad = false, anim
 
   // Srce je van linka (dugme ne sme biti unutar <a>), pa ih drži zajednički omotač.
   return (
-    <div className={`kartica-omot${animacija ? ' uplivavanje' : ''}`} style={style}>
+    <div className={`kartica-omot${animacija ? ' uplivavanje' : ''}${oznaka ? ' promovisana' : ''}`} style={style}>
       <Link to={`/usluga/${usluga.slug}`} className="kartica-usluge">
         <div className="kartica-usluge-slika">
           {usluga.slike.length > 0
             ? <img src={usluga.slike[0].url} alt={usluga.naziv} loading="lazy" />
             : <ZamenskaSlika kategorija={kategorija} tekst={usluga.naziv} />}
           {kategorija && <span className="znacka">{kategorija.ikona} {kategorija.jednina}</span>}
+          {oznaka && <span className="znacka-promocije">{oznaka}</span>}
         </div>
         <div className="kartica-usluge-telo">
           <div className="kartica-usluge-meta">

@@ -171,4 +171,30 @@ public final class ApiDto {
 			String po, long ukupno, String razlogOdbijanja, Instant poslato, Instant odluceno, Instant placeno,
 			String placanjeRef) {
 	}
+
+	/**
+	 * Promocija usluge (ponudjac vidi svoje, admin sve). Cena je u dinarima.
+	 *
+	 * @param status "NA_CEKANJU" | "AKTIVNA" | "ISTEKLA" | "ODBIJENA" | "OTKAZANA"
+	 * @param tip    "lista" | "grad"
+	 * @param poziv  poziv na broj za uplatu, npr. "PROMO-000012"
+	 * @param usluga isti oblik kao usluga u rezervaciji
+	 */
+	public record PromocijaDto(Long id, String status, String tip, int dana, long cena, String poziv,
+			RezervisanaUslugaDto usluga, PonudjacKratkoDto ponudjac, Instant poslato, Instant pocetak, Instant kraj,
+			String razlogOdbijanja) {
+	}
+
+	/** Jedna stavka cenika za uslugu: koliko kosta i koliko mesta je sada slobodno. */
+	public record OpcijaPromocijeDto(String tip, int dana, long cena, int mesta, long slobodno) {
+	}
+
+	/** Cenik za uslugu ponudjaca i njene dosadasnje promocije. */
+	public record PonudaPromocijeDto(RezervisanaUslugaDto usluga, List<OpcijaPromocijeDto> opcije,
+			List<PromocijaDto> promocije) {
+	}
+
+	/** Promovisane usluge u gradu (GET /api/promocije?grad=), nasumicnim redom. */
+	public record PromovisaneDto(List<UslugaKratkoDto> preporuceno, List<UslugaKratkoDto> lista) {
+	}
 }
