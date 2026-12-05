@@ -28,7 +28,7 @@ React 19, Vite 8, React Router 7, Leaflet + react-leaflet, font `@fontsource-var
 
 ```
 src/
-  App.jsx                 rute, zaglavlje (logo Kapija `public/logo-kapija.svg` + birač valute), podnožje (atribucije)
+  App.jsx                 rute, zaglavlje (logo Kapija `public/logo-kapija.svg`: samo znak, na hover/fokus se širi i pokaže `.logo-naziv`; + birač valute), podnožje (atribucije)
   main.jsx                BrowserRouter + ValutaProvider
   index.css               SVI stilovi; CSS promenljive u :root (--plava, --crvena, --pozadina, --ease...)
   api/
@@ -50,7 +50,7 @@ src/
     OmiljeneContext.jsx   useOmiljene(): jeOmiljena(slug), prebaci(slug) (optimistično); učitava se posle prijave
     ZasticenaRuta.jsx     <ZasticenaRuta uloga="ADMIN">: gost ide na /prijava (state.od), bez uloge "Nemate pristup"
   pages/
-    Prijava.jsx           "/prijava" i "/registracija" (prop registracija); posle prijave vraća na location.state.od
+    Prijava.jsx           "/prijava" i "/registracija" (prop registracija); posle prijave vraća na location.state.od; na registraciji slogan „Dođeš kao gost, odeš kao prijatelj!“ (`.slogan`)
     Pocetna.jsx           "/" i "/grad/:slug": mapa, plutajući panel, opis grada, spisak gradova, SveUsluge
     Usluge.jsx            "/usluge/:slug": hero slika grada sa fade-om, blok „Preporučeno“, red „Promovisano“ (van sortiranja), filteri, sortiranje
     Usluga.jsx            "/usluga/:slug": galerija, ponuđač, opis, uključeno, recenzije, KutijaCene
@@ -131,7 +131,7 @@ Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u 
 
 Stanje celog projekta, dogovor o nalozima, odluke tima (kategorije, odobravanje usluga, plaćanje karticom, promocija) i otvorena pitanja: **`../CLAUDE.md`, „Stanje projekta i sledeći koraci“**.
 
-1. Redosled celina (nalog `/nalog`, Moje usluge, omiljene, rezervacije, promocija) je u `../CLAUDE.md`.
+1. Celine nalog, Moje usluge, omiljene, rezervacije (demo plaćanje) i promocija su gotove; šta je sledeće bira korisnik (vidi `../CLAUDE.md`).
 2. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
 3. Više fade prelaza između sekcija na početnoj stranici.
 4. Na telefonu je `KutijaCene` na dnu stranice usluge: razmotriti traku sa cenom koja je uvek vidljiva.

@@ -83,6 +83,8 @@ Bez pokrenutog backenda frontend prikazuje poruku „Server trenutno ne odgovara
 - Omiljene (grana `omiljene`, napravljena na `moje-usluge`): srce na kartici i stranici usluge (gost ide na prijavu), tab „Omiljene“ u `/nalog`, `GET`/`PUT`/`DELETE /api/ja/omiljene`. Provereno `curl`-om i u pretraživaču.
 - Rezervacije (grana `rezervacije`, napravljena na `omiljene`): zahtev sa stranice usluge (datum, broj osoba, napomena), ponuđač prihvata ili odbija (tab „Rezervacije gostiju“), turista plaća u tabu „Rezervacije“. **Plaćanje je demo** (odluka za prikaz): forma kartice je popunjena i prima bilo šta, podaci se ne šalju na server, `POST .../plati` uvek uspeva. Provereno `curl`-om (`proba-rezervacija.sh`: ceo tok, 400/401/403/404/409, brisanje usluge) i u pretraživaču.
 - Promocija, faza 1 (grana `promocija`, napravljena na `rezervacije`): ponuđač u „Moje usluge“ → „Promoviši“ bira vrstu i trajanje po ceniku, dobija poziv na broj (`PROMO-000012`) i uplaćuje ručno; admin na `/admin/promocije` posle uplate uključuje (ili odbija, ili ranije isključuje). Javno: blok „Preporučeno“ i red „Promovisano“ na stranici usluga grada (`/usluge/:slug`). Provereno `curl`-om (`proba-promocije.sh`: cenik, validacija, mesta, ceo tok, brisanje usluge) i u pretraživaču.
+- Naziv i logo **Kapija** (grana `kapija`, napravljena na `promocija`): logo `frontend/public/logo-kapija.svg` (SVG prepisan iz korisnikovog PNG-a, original `logo-kapija.png` pored) u zaglavlju i kao favicon, naslov kartice „Kapija“. Logo u gornjem levom uglu je okruglo dugme sa samo znakom; na hover (i fokus tastaturom) se širi i pojavljuje se natpis „Kapija“, klik vodi na početnu. Na registraciji je slogan **„Dođeš kao gost, odeš kao prijatelj!“** (ispod naslova, iznad opisa, `.slogan`).
+- **Provera celog projekta (5. 12. 2026, grana `kapija`):** `mvnw test` prolazi, svih 7 `curl` proba (prijava, zahtev ponuđača, usluge, izmene, omiljene, rezervacije, promocija) daje očekivane kodove, frontend `lint` i `build` prolaze, glavne stranice rade u pretraživaču. Probe su bile u privremenom scratchpad folderu (nisu u repou); novi chat ih piše ponovo po potrebi. Registracija traži `prezime`, pa ga probe moraju slati.
 
 **Dogovor tima, decembar 2026** (upisano i u `docs/API.md`):
 - Kategorije: priroda, znamenitosti, sport i rekreacija. **Nema smeštaja.**
@@ -101,14 +103,15 @@ Bez pokrenutog backenda frontend prikazuje poruku „Server trenutno ne odgovara
 
 **Nalozi u lokalnoj bazi:** nalozi se čuvaju u MySQL-u svakog računara; stari demo nalozi iz localStorage-a ne važe. Stara kolona `korisnik.uloga` se pri prvom pokretanju sama prebacuje u tabelu `korisnik_uloga` (`config/PripremaNaloga`).
 
-**Sledeći koraci, redom (svaki korak je svoja grana i PR):**
+**Sledeći koraci** (korisnik je 5. 12. 2026. rekao da ništa od ovoga ne radimo sada; sledeći posao bira korisnik u novom chatu; svaki korak je svoja grana i PR):
 1. **Pravo plaćanje karticom** kad tim izabere platni servis: zameniti demo formu (`DemoPlacanje` u `Rezervacije.jsx`) i `RezervacijeService.plati`; otkazivanje plaćene rezervacije uz povraćaj; obaveštenja emailom. Isti servis zatim i za promociju (faza 2).
 2. **Profil ponuđača**: `PUT /api/ja/ponudjac` (ime, grad, zanimanje, opis, jezici) i tab u `/nalog`. Polja forme „Postani davalac usluga“: korisnik će navesti tačan spisak; sada su: ime za prikaz, grad, zanimanje, opis, jezici (+ podaci firme za pravno lice).
 
-**PR-ovi koji čekaju spajanje, redom:** `backend-prijava` → `zahtev-ponudjaca` → `kategorije` → `nalog` → `moje-usluge` → `omiljene` → `rezervacije` → `promocija` (svaka grana je napravljena na prethodnoj).
+**PR-ovi koji čekaju spajanje, redom:** `backend-prijava` → `zahtev-ponudjaca` → `kategorije` → `nalog` → `moje-usluge` → `omiljene` → `rezervacije` → `promocija` → `kapija` (svaka grana je napravljena na prethodnoj). Nova grana se pravi na `kapija` dok se lanac ne spoji u `main`; posle spajanja, na `main`.
 
 **Otvorena pitanja:**
 - **Platni servis za kartice** (rezervacije, kasnije promocija): izbor servisa i nalog trgovca. Do tada je plaćanje demo.
+- **Provizija platforme od rezervacija nije dogovorena** (sada 0%: ceo iznos je cena ponuđača, ništa se ne odbija). Slične platforme (GetYourGuide, Viator, Airbnb Experiences) uzimaju okvirno 20–30%; plus naknada platnog servisa za kartice. Kad tim odluči: procenat čuvati uz svaku rezervaciju (kao cenu) i ponuđaču prikazati koliko mu ostaje.
 - **Podaci za ručnu uplatu promocije** (račun, primalac): stranica ponuđaču sada kaže samo da ih daje administrator. Upisati ih kad tim otvori račun.
 - Ponuđač sada može da obriše uslugu i kad ima plaćene rezervacije (rezervacija ostaje, bez linka na uslugu). Razmotriti zabranu ili otkazivanje uz povraćaj.
 - **Fotografije usluga**: otpremanje je posebna celina (može da iskoristi način kao `SkladisteDokumenata`, ali u javnom folderu).
