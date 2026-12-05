@@ -11,7 +11,7 @@ export default function Prijava({ registracija = false }) {
   // Posle prijave vraćamo korisnika tamo odakle je došao (npr. zaštićena stranica).
   const nazad = location.state?.od ?? '/'
 
-  const [podaci, setPodaci] = useState({ ime: '', email: '', lozinka: '' })
+  const [podaci, setPodaci] = useState({ ime: '', prezime: '', telefon: '', email: '', lozinka: '' })
   const [greska, setGreska] = useState(null)
   const [salje, setSalje] = useState(false)
 
@@ -47,7 +47,14 @@ export default function Prijava({ registracija = false }) {
         </p>
 
         {registracija && (
-          <Polje oznaka="Ime i prezime" name="ime" autoComplete="name" value={podaci.ime} onChange={promeni} greska={polja.ime} required />
+          <>
+            <div className="polja-red">
+              <Polje oznaka="Ime" name="ime" autoComplete="given-name" value={podaci.ime} onChange={promeni} greska={polja.ime} required />
+              <Polje oznaka="Prezime" name="prezime" autoComplete="family-name" value={podaci.prezime} onChange={promeni} greska={polja.prezime} required />
+            </div>
+            <Polje oznaka="Telefon (opciono)" name="telefon" type="tel" autoComplete="tel" value={podaci.telefon} onChange={promeni}
+              greska={polja.telefon} napomena="Za kontakt u vezi sa rezervacijama." />
+          </>
         )}
         <Polje oznaka="Email" name="email" type="email" autoComplete="email" value={podaci.email} onChange={promeni} greska={polja.email} required />
         <Polje

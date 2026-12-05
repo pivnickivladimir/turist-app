@@ -40,6 +40,8 @@ ponuđača, `/api/ja/*`) su dogovoreni, ali ih backend još nije napravio.
 | POST | `/api/auth/registracija` | `Prijava` | registracija |
 | POST | `/api/auth/prijava` | `Prijava` | prijava |
 | GET | `/api/auth/ja` 🔒 | `Korisnik` | provera prijave pri otvaranju sajta |
+| PUT | `/api/auth/ja` 🔒 | `Korisnik` | izmena profila (ime, prezime, telefon) |
+| PUT | `/api/auth/ja/lozinka` 🔒 | — (204) | promena lozinke |
 | GET | `/api/ugovor-ponudjaca` | `Ugovor` | tekst ugovora u formi „Postani davalac usluga“ |
 | GET, POST | `/api/ja/zahtev-ponudjaca` 🔒 | `ZahtevPonudjaca` | „Postani davalac usluga“: slanje zahteva i njegov status |
 | GET | `/api/admin/zahtevi` 🔒👑 | `ZahtevPonudjacaKratko[]` | admin: lista zahteva |
@@ -288,16 +290,22 @@ Trenutno prijavljeni korisnik (`GET /api/auth/ja`, i deo odgovora prijave i regi
 ```json
 {
   "id": 7,
-  "ime": "Jelena Petrović",
+  "ime": "Jelena",
+  "prezime": "Petrović",
   "email": "jelena@primer.rs",
+  "telefon": "+381 64 123 4567",
   "uloge": ["TURISTA"],
   "ponudjac": null,
-  "zahtevPonudjaca": null
+  "zahtevPonudjaca": null,
+  "clanOd": "2026-12-05"
 }
 ```
 
 | Polje | Tip | Napomena |
 |---|---|---|
+| `ime`, `prezime` | string | `prezime` je `null` kod naloga napravljenih pre ovog polja (`ime` je tada puno ime); frontend traži da ga dopune u profilu |
+| `telefon` | string | null | opciono |
+| `clanOd` | `YYYY-MM-DD` | datum registracije |
 | `uloge` | niz od `"TURISTA"`, `"PONUDJAC"`, `"ADMIN"` | uvek sadrži `"TURISTA"`; redosled kao ovde |
 | `ponudjac` | string \| null | **slug profila ponuđača**, ili `null` ako korisnik još nije ponuđač (link „Moj javni profil“). |
 | `zahtevPonudjaca` | `"NA_CEKANJU"` \| `"ODOBREN"` \| `"ODBIJEN"` \| null | status **poslednjeg** zahteva, ili `null` ako ga nikad nije poslao. |
@@ -307,17 +315,18 @@ Lozinka (ni heš) se **nikad** ne vraća.
 ### `POST /api/auth/registracija`
 
 ```json
-{ "ime": "Jelena Petrović", "email": "jelena@primer.rs", "lozinka": "tajna1234" }
+{ "ime": "Jelena", "prezime": "Petrović", "telefon": "+381 64 123 4567", "email": "jelena@primer.rs", "lozinka": "tajna1234" }
 ```
 
 Odgovor **201**, oblik `Prijava`:
 
 ```json
-{ "token": "eyJhbGciOi...", "korisnik": { "id": 7, "ime": "Jelena Petrović", "email": "jelena@primer.rs", "uloge": ["TURISTA"], "ponudjac": null, "zahtevPonudjaca": null } }
+{ "token": "eyJhbGciOi...", "korisnik": { "id": 7, "ime": "Jelena", "prezime": "Petrović", "email": "jelena@primer.rs", "telefon": "+381 64 123 4567", "uloge": ["TURISTA"], "ponudjac": null, "zahtevPonudjaca": null, "clanOd": "2026-12-05" } }
 ```
 
 Validacija (**400**, poruke u `fieldErrors`, ključ = naziv polja):
-- `ime`: obavezno, 2–100 znakova;
+- `ime`: obavezno, 2–100 znakova; `prezime`: obavezno, do 100 znakova;
+- `telefon`: opciono; cifre, razmaci, `/`, `-`, zagrade i `+` na početku, 6–25 znakova (prazan = bez telefona);
 - `email`: obavezan, ispravan format, **409** ako je već zauzet (poruka: „Nalog sa ovim emailom već postoji.“,
   ista poruka i u `fieldErrors.email`);
 - `lozinka`: **8 do 72 znaka** (BCrypt koristi najviše 72 bajta).
@@ -336,6 +345,25 @@ sa porukom „Pogrešan email ili lozinka.“ (ista poruka za oba slučaja, da s
 ### `GET /api/auth/ja` 🔒
 
 Vraća `Korisnik`. Frontend ga poziva pri otvaranju sajta da proveri da li je sačuvani token još važeći.
+
+### `PUT /api/auth/ja` 🔒: izmena profila
+
+```json
+{ "ime": "Jelena", "prezime": "Petrović", "telefon": "+381 64 123 4567" }
+```
+
+Odgovor **200** i `Korisnik`. Validacija kao kod registracije (`ime`, `prezime` obavezni; `telefon` prazan ili
+`null` briše telefon). Email se za sada ne menja (za to treba potvrda emaila). Javni profil ponuđača se menja
+posebno (`PUT /api/ja/ponudjac`).
+
+### `PUT /api/auth/ja/lozinka` 🔒: promena lozinke
+
+```json
+{ "trenutna": "tajna1234", "nova": "novaTajna567" }
+```
+
+Odgovor **204**. Netačna trenutna lozinka: **400** sa `fieldErrors.trenutna` („Trenutna lozinka nije tačna.“);
+`nova`: 8–72 znaka. Postojeći token i dalje važi.
 
 ---
 
@@ -421,7 +449,7 @@ Odgovori:
   "poslato": "2026-12-05T16:56:21Z",
   "odluceno": null,
   "razlogOdbijanja": null,
-  "korisnik": { "id": 9, "ime": "Jelena", "email": "jelena@primer.rs" },
+  "korisnik": { "id": 9, "ime": "Jelena Petrović", "email": "jelena@primer.rs" },
   "dokumenti": [
     { "id": 7, "tip": "LICNA_KARTA", "naziv": "lk.pdf", "vrsta": "application/pdf", "velicina": 45 },
     { "id": 8, "tip": "UVERENJE_O_NEKAZNJAVANJU", "naziv": "uverenje.png", "vrsta": "image/png", "velicina": 18 }
@@ -432,6 +460,7 @@ Odgovori:
 - `status`: `NA_CEKANJU` | `ODOBREN` | `ODBIJEN`; `tip` dokumenta: `LICNA_KARTA` | `UVERENJE_O_NEKAZNJAVANJU` | `IZVOD_APR`.
 - Posle odluke `dokumenti` je **prazan niz** (fajlovi su obrisani), a `odluceno` je vreme odluke.
 - `ZahtevPonudjacaKratko` (lista za admina): `id`, `status`, `ime`, `grad`, `pravnoLice`, `korisnik`, `poslato`, `odluceno`.
+- `korisnik.ime` je **puno ime** naloga („Ime Prezime“), a `ime` zahteva je ime za javni profil.
 
 ### Admin 🔒👑
 

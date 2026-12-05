@@ -38,6 +38,19 @@ public class Korisnik extends BaseEntity {
 	@Column(nullable = false, length = 100)
 	private String ime;
 
+	/** Obavezno pri registraciji; nalozi napravljeni pre ovog polja ga nemaju (null) dok ga ne dopune u profilu. */
+	@Column(length = 100)
+	private String prezime;
+
+	/** Opciono. */
+	@Column(length = 30)
+	private String telefon;
+
+	/** "Ime Prezime", ili samo ime ako prezime nije uneto. */
+	public String punoIme() {
+		return prezime == null || prezime.isBlank() ? ime : ime + " " + prezime;
+	}
+
 	/** Ucitava se odmah: treba pri svakom zasticenom zahtevu (provera prava). */
 	@ElementCollection(fetch = FetchType.EAGER)
 	@CollectionTable(name = "korisnik_uloga", joinColumns = @JoinColumn(name = "korisnik_id"))

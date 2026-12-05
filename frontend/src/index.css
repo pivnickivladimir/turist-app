@@ -820,3 +820,31 @@ button.nalog-dugme { padding: 0.3rem 0.9rem 0.3rem 0.3rem; }
 @media (prefers-reduced-motion: reduce) {
   .kartica-usluge:hover .zamenska-slika { transform: none; }
 }
+
+/* ---------- Moj nalog (/nalog) ---------- */
+.polja-red { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.9rem; }
+.nalog-stranica { padding-bottom: 4rem; }
+.nalog-glava { display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem; margin-bottom: 1.4rem; }
+.nalog-glava h1 { margin: 0.15rem 0 0.2rem; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
+.nalog-glava p { margin: 0 0 0.45rem; }
+.nalog-glava-akcije { margin-left: auto; }
+.nalog-tabovi { margin-bottom: 1.2rem; }
+.nalog-obavestenje {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: #fff6e0;
+  color: #7a5200;
+  font-weight: 500;
+}
+.nalog-mreza { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; align-items: start; }
+.nalog-forma { display: grid; gap: 0.95rem; }
+.nalog-forma h2 { margin-bottom: 0.1rem; }
+.nalog-forma-dno { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+.nalog-forma .dugme { border: 0; cursor: pointer; }
+.nalog-forma .dugme:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.polje input:disabled { background: var(--pozadina); color: var(--tiho); cursor: not-allowed; }
+.forma-uspeh { color: #1f7a3d; font-weight: 600; font-size: 0.92rem; }
+@media (max-width: 640px) {
+  .nalog-glava-akcije { margin-left: 0; width: 100%; }
+}

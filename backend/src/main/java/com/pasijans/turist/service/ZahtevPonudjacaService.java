@@ -290,7 +290,7 @@ public class ZahtevPonudjacaService {
 	}
 
 	private static KorisnikKratkoDto korisnik(Korisnik k) {
-		return new KorisnikKratkoDto(k.getId(), k.getIme(), k.getEmail());
+		return new KorisnikKratkoDto(k.getId(), k.punoIme(), k.getEmail());
 	}
 
 	private static boolean prazno(String s) {

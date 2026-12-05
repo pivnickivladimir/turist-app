@@ -83,12 +83,15 @@ public final class ApiDto {
 	/**
 	 * Prijavljeni korisnik (GET /api/auth/ja). Lozinka se nikad ne vraca.
 	 *
+	 * @param prezime         null za stare naloge dok ga ne dopune
+	 * @param telefon         opciono, null ako nije unet
 	 * @param uloge           npr. ["TURISTA"], ["TURISTA", "PONUDJAC"], ["TURISTA", "ADMIN"]
 	 * @param ponudjac        slug profila ponudjaca, ili null ako korisnik jos nije ponudjac
 	 * @param zahtevPonudjaca status poslednjeg zahteva ("NA_CEKANJU" | "ODOBREN" | "ODBIJEN"), ili null
+	 * @param clanOd          datum registracije
 	 */
-	public record KorisnikDto(Long id, String ime, String email, List<String> uloge, String ponudjac,
-			String zahtevPonudjaca) {
+	public record KorisnikDto(Long id, String ime, String prezime, String email, String telefon, List<String> uloge,
+			String ponudjac, String zahtevPonudjaca, LocalDate clanOd) {
 	}
 
 	/** Odgovor prijave i registracije. */
@@ -99,7 +102,7 @@ public final class ApiDto {
 	public record UgovorDto(String verzija, String naslov, List<String> pasusi) {
 	}
 
-	/** Korisnik koji je poslao zahtev (za admina). */
+	/** Korisnik koji je poslao zahtev (za admina). {@code ime} je puno ime ("Ime Prezime"). */
 	public record KorisnikKratkoDto(Long id, String ime, String email) {
 	}
 

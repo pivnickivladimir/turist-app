@@ -20,11 +20,22 @@ public final class ZahtevDto {
 	private ZahtevDto() {
 	}
 
+	/** Telefon je opcion: prazan ili cifre sa razmacima, "/", "-", zagradama i "+" na pocetku. */
+	static final String TELEFON = "^$|^\\+?[0-9][0-9 ()/-]{5,24}$";
+	static final String PORUKA_TELEFON = "Unesite ispravan broj telefona (npr. +381 64 123 4567).";
+
 	/** POST /api/auth/registracija */
 	public record RegistracijaZahtev(
 			@NotBlank(message = "Unesite ime.")
 			@Size(min = 2, max = 100, message = "Ime mora imati od 2 do 100 znakova.")
 			String ime,
+
+			@NotBlank(message = "Unesite prezime.")
+			@Size(max = 100, message = "Prezime može imati najviše 100 znakova.")
+			String prezime,
+
+			@Pattern(regexp = TELEFON, message = PORUKA_TELEFON)
+			String telefon,
 
 			@NotBlank(message = "Unesite email.")
 			@Email(message = "Unesite ispravan email.")
@@ -35,6 +46,30 @@ public final class ZahtevDto {
 			@NotBlank(message = "Unesite lozinku.")
 			@Size(min = 8, max = 72, message = "Lozinka mora imati od 8 do 72 znaka.")
 			String lozinka) {
+	}
+
+	/** PUT /api/auth/ja: izmena profila. Email se (za sada) ne menja. */
+	public record ProfilZahtev(
+			@NotBlank(message = "Unesite ime.")
+			@Size(min = 2, max = 100, message = "Ime mora imati od 2 do 100 znakova.")
+			String ime,
+
+			@NotBlank(message = "Unesite prezime.")
+			@Size(max = 100, message = "Prezime može imati najviše 100 znakova.")
+			String prezime,
+
+			@Pattern(regexp = TELEFON, message = PORUKA_TELEFON)
+			String telefon) {
+	}
+
+	/** PUT /api/auth/ja/lozinka */
+	public record LozinkaZahtev(
+			@NotBlank(message = "Unesite trenutnu lozinku.")
+			String trenutna,
+
+			@NotBlank(message = "Unesite novu lozinku.")
+			@Size(min = 8, max = 72, message = "Lozinka mora imati od 8 do 72 znaka.")
+			String nova) {
 	}
 
 	/** POST /api/auth/prijava */

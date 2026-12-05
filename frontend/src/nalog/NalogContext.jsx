@@ -49,6 +49,11 @@ export function NalogProvider({ children }) {
 
   // Ponovo učitava korisnika (npr. posle slanja zahteva ponuđača, da meni pokaže novi status).
   const osvezi = useCallback(() => auth.ja().then(setKorisnik), [])
+  // Izmena profila: backend vraća ažuriranog korisnika.
+  const izmeniProfil = useCallback((podaci) => auth.izmeniProfil(podaci).then((k) => {
+    setKorisnik(k)
+    return k
+  }), [])
 
   const vrednost = useMemo(() => {
     const uloge = korisnik?.uloge ?? []
@@ -61,8 +66,9 @@ export function NalogProvider({ children }) {
       registruj,
       odjavi,
       osvezi,
+      izmeniProfil,
     }
-  }, [korisnik, status, prijavi, registruj, odjavi, osvezi])
+  }, [korisnik, status, prijavi, registruj, odjavi, osvezi, izmeniProfil])
   return <NalogContext.Provider value={vrednost}>{children}</NalogContext.Provider>
 }
 

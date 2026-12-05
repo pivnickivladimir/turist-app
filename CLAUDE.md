@@ -76,6 +76,8 @@ Bez pokrenutog backenda frontend prikazuje poruku „Server trenutno ne odgovara
 - Zahtev ponuđača (grana `zahtev-ponudjaca`, napravljena na `backend-prijava`): korisnik aplicira (forma, dokumenti, ugovor), admin odobrava ili odbija, dokumenti se brišu posle odluke. Uloge su skup (`TURISTA`, `PONUDJAC`, `ADMIN`). Provereno `curl`-om (ceo tok, 400/401/403/404/409, brisanje fajlova sa diska) i u pretraživaču (forma, status, admin lista, detalj, odobrenje).
 - Kategorije i zamenska slika (grana `kategorije`, napravljena na `zahtev-ponudjaca`): kategorije `priroda`, `znamenitosti`, `sport-rekreacija`; smeštaj je uklonjen. Postojeća baza se sama prebacuje pri pokretanju (`seed/MigracijaKategorija`, `@Order(1)`: briše usluge smeštaja i demo ponuđače bez usluga, ostale usluge dobijaju kategoriju iz `demo-podaci.json`). Usluga bez fotografija prikazuje `ZamenskaSlika` (kartica i galerija).
 
+- Nalog (grana `nalog`, napravljena na `kategorije`): `Korisnik.prezime` i `telefon` (stari nalozi imaju `prezime = null`, `punoIme()`), registracija sa imenom, prezimenom i telefonom, `PUT /api/auth/ja` (profil), `PUT /api/auth/ja/lozinka`, `clanOd`. Frontend: stranica `/nalog` ("Moj nalog" u meniju) sa tabom Profil; tabovi Omiljene i Rezervacije su "uskoro".
+
 **Dogovor tima, decembar 2026** (upisano i u `docs/API.md`):
 - Kategorije: priroda, znamenitosti, sport i rekreacija. **Nema smeštaja.**
 - **Novu uslugu odobrava admin** (javne liste vraćaju samo odobrene).
@@ -94,14 +96,13 @@ Bez pokrenutog backenda frontend prikazuje poruku „Server trenutno ne odgovara
 **Nalozi u lokalnoj bazi:** nalozi se čuvaju u MySQL-u svakog računara; stari demo nalozi iz localStorage-a ne važe. Stara kolona `korisnik.uloga` se pri prvom pokretanju sama prebacuje u tabelu `korisnik_uloga` (`config/PripremaNaloga`).
 
 **Sledeći koraci, redom (svaki korak je svoja grana i PR):**
-1. **Nalog**: polja `ime`, `prezime`, `telefon` (backend + registracija) i stranica `/nalog` (dugme „Moj nalog“ gore desno) sa tabom „Profil“. Kasnije tabovi: Omiljene, Rezervacije, a za ponuđača Moje usluge i rezervacije za njegove usluge.
-2. **Moje usluge** (ponuđač): `GET`/`POST /api/ja/usluge`, `PUT`/`DELETE /api/ja/usluge/{slug}` (`hasRole("PONUDJAC")`, 403 za tuđu uslugu, `ValidacijaException`), `PUT /api/ja/ponudjac`; nova usluga čeka **odobrenje admina** (admin lista kao kod zahteva ponuđača). Forma: naziv, kategorija, grad, kratak opis, opis (pasusi), trajanje, uključeno, cenovni stepeni bez preklapanja. Posle izmene `ocistiKes(['/usluge', '/ponudjaci'])`. Fotografije za sada bez otpremanja (`slike: []`, zamenska slika).
-3. **Omiljene**: turista prati uslugu (srce na kartici i detalju), tab „Omiljene“.
-4. **Rezervacije**: zahtev (datum, broj osoba), ponuđač prihvata/odbija, plaćanje karticom (platni servis). Tabovi za turistu i ponuđača.
-5. **Promocija** po ceniku iznad (faza 1: admin uključuje).
-6. Polja forme „Postani davalac usluga“: korisnik će navesti tačan spisak; sada su: ime za prikaz, grad, zanimanje, opis, jezici (+ podaci firme za pravno lice).
+1. **Moje usluge** (ponuđač): `GET`/`POST /api/ja/usluge`, `PUT`/`DELETE /api/ja/usluge/{slug}` (`hasRole("PONUDJAC")`, 403 za tuđu uslugu, `ValidacijaException`), `PUT /api/ja/ponudjac`; nova usluga čeka **odobrenje admina** (admin lista kao kod zahteva ponuđača). Forma: naziv, kategorija, grad, kratak opis, opis (pasusi), trajanje, uključeno, cenovni stepeni bez preklapanja. Posle izmene `ocistiKes(['/usluge', '/ponudjaci'])`. Fotografije za sada bez otpremanja (`slike: []`, zamenska slika).
+2. **Omiljene**: turista prati uslugu (srce na kartici i detalju), tab „Omiljene“.
+3. **Rezervacije**: zahtev (datum, broj osoba), ponuđač prihvata/odbija, plaćanje karticom (platni servis). Tabovi za turistu i ponuđača.
+4. **Promocija** po ceniku iznad (faza 1: admin uključuje).
+5. Polja forme „Postani davalac usluga“: korisnik će navesti tačan spisak; sada su: ime za prikaz, grad, zanimanje, opis, jezici (+ podaci firme za pravno lice).
 
-**PR-ovi koji čekaju spajanje, redom:** `backend-prijava` → `zahtev-ponudjaca` → `kategorije` (svaka grana je napravljena na prethodnoj).
+**PR-ovi koji čekaju spajanje, redom:** `backend-prijava` → `zahtev-ponudjaca` → `kategorije` → `nalog` (svaka grana je napravljena na prethodnoj).
 
 **Otvorena pitanja:**
 - **Platni servis za kartice** (rezervacije, kasnije promocija): izbor servisa i nalog trgovca.

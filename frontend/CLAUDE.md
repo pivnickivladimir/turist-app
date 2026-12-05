@@ -37,11 +37,11 @@ src/
     index.js              getGradovi/getUsluge/... i hookovi useGradovi, useKategorije, useUsluge(filter),
                           useUsluga(slug), usePonudjac(slug), useGrad(slug), useKategorija(id)
                           -> { status: 'ucitavanje' | 'ok' | 'greska' | 'idle', podaci, greska }
-    auth.js               registracija, prijava, ja (POST /api/auth/registracija, /prijava, GET /api/auth/ja)
+    auth.js               registracija, prijava, ja, izmeniProfil (PUT /api/auth/ja), promeniLozinku, punoIme(korisnik)
     zahtevPonudjaca.js    zahtev za davaoca usluga (multipart FormData) i admin: lista, detalj, dokument (blob), odobri, odbij
     token.js              JWT u localStorage; klijent.js ga šalje kao Authorization: Bearer
   nalog/
-    NalogContext.jsx      useNalog(): korisnik (uloge, ponudjac, zahtevPonudjaca), status, jePonudjac, jeAdmin, prijavi, registruj, odjavi, osvezi
+    NalogContext.jsx      useNalog(): korisnik (uloge, ponudjac, zahtevPonudjaca), status, jePonudjac, jeAdmin, prijavi, registruj, odjavi, osvezi, izmeniProfil
     NalogMeni.jsx         desno u zaglavlju: "Prijava" ili avatar + meni (uloge, javni profil ili "Postani davalac usluga", admin zahtevi, odjava)
     ZasticenaRuta.jsx     <ZasticenaRuta uloga="ADMIN">: gost ide na /prijava (state.od), bez uloge "Nemate pristup"
   pages/
@@ -50,6 +50,7 @@ src/
     Usluge.jsx            "/usluge/:slug": hero slika grada sa fade-om, filteri po kategoriji, sortiranje
     Usluga.jsx            "/usluga/:slug": galerija, ponuđač, opis, uključeno, recenzije, KutijaCene
     Ponudjac.jsx          "/ponudjac/:slug": profil ponuđača i njegove usluge
+    Nalog.jsx             "/nalog" (Moj nalog): zaglavlje sa ulogama, tab Profil (lični podaci, promena lozinke); nov tab se dodaje u TABOVI
     PostaniPonudjac.jsx   "/postani-ponudjac": forma zahteva (profil, fizičko/pravno lice, dokumenti, ugovor) ili status zahteva
     AdminZahtevi.jsx      "/admin/zahtevi" (lista po statusu) i "/admin/zahtevi/:id" (podaci, dokumenti, odobri/odbij)
   components/

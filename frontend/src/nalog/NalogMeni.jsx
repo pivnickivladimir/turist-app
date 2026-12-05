@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { punoIme } from '../api/auth'
 import Avatar from '../components/Avatar'
 import { useNalog } from './NalogContext'
 
@@ -25,13 +26,13 @@ export default function NalogMeni() {
   return (
     <div className="nalog-meni" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOtvoren(false)}>
       <button className="nalog-dugme" onClick={() => setOtvoren((o) => !o)} aria-expanded={otvoren} aria-haspopup="menu">
-        <Avatar ime={korisnik.ime} velicina={26} />
+        <Avatar ime={punoIme(korisnik)} velicina={26} />
         <span className="nalog-ime">{korisnik.ime.split(' ')[0]}</span>
       </button>
       {otvoren && (
         <div className="nalog-lista" role="menu">
           <div className="nalog-zaglavlje">
-            <strong>{korisnik.ime}</strong>
+            <strong>{punoIme(korisnik)}</strong>
             <span className="tiho mali">{korisnik.email}</span>
             <span className="nalog-uloge">
               <span className="jezik">Turista</span>
@@ -39,6 +40,9 @@ export default function NalogMeni() {
               {jeAdmin && <span className="jezik">Admin</span>}
             </span>
           </div>
+          <Link role="menuitem" to="/nalog" onClick={zatvori}>
+            Moj nalog
+          </Link>
           {jePonudjac ? (
             <Link role="menuitem" to={`/ponudjac/${korisnik.ponudjac}`} onClick={zatvori}>
               Moj javni profil
