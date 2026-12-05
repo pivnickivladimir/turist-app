@@ -650,3 +650,89 @@ a.cip { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .otkrij { opacity: 1; transform: none; }
 }
+
+/* =====================================================================
+   Nalog: meni u zaglavlju (nalog/NalogMeni.jsx)
+   ===================================================================== */
+.zaglavlje-desno { display: flex; align-items: center; gap: 0.6rem; }
+.nalog-dugme {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border: 0; border-radius: 999px;
+  background: var(--staklo);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--senka);
+  color: var(--tekst); font: inherit; font-weight: 700; font-size: 0.9rem;
+  text-decoration: none; cursor: pointer;
+  transition: transform 0.2s var(--ease);
+}
+.nalog-dugme:hover { transform: translateY(-1px); }
+button.nalog-dugme { padding: 0.3rem 0.9rem 0.3rem 0.3rem; }
+.nalog-dugme .avatar { box-shadow: none; }
+.nalog-meni { position: relative; pointer-events: auto; }
+.nalog-lista {
+  position: absolute; right: 0; top: calc(100% + 0.5rem);
+  min-width: 240px;
+  display: grid;
+  padding: 0.4rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--senka);
+  animation: uplivavanje 0.25s var(--ease) both;
+}
+.nalog-zaglavlje { display: grid; padding: 0.6rem 0.75rem 0.75rem; border-bottom: 1px solid var(--linija); margin-bottom: 0.3rem; }
+.nalog-uloge { display: flex; gap: 0.35rem; margin-top: 0.45rem; }
+.nalog-lista > a, .nalog-lista > button {
+  display: block; text-align: left;
+  padding: 0.6rem 0.75rem;
+  border: 0; border-radius: 10px; background: none;
+  color: var(--tekst); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer;
+}
+.nalog-lista > a:hover, .nalog-lista > button:hover { background: rgba(12, 64, 118, 0.07); }
+@media (max-width: 640px) { .nalog-ime { display: none; } button.nalog-dugme { padding: 0.3rem; } }
+
+/* =====================================================================
+   Forme (prijava, registracija, kasnije panel ponuđača)
+   ===================================================================== */
+.stranica-forme { display: flex; justify-content: center; padding-bottom: 4rem; }
+.kartica-forme {
+  width: 100%; max-width: 440px;
+  display: grid; gap: 1rem;
+  padding: 2rem;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--senka);
+}
+.kartica-forme h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; }
+.kartica-forme > p { margin: 0; }
+.polje { display: grid; gap: 0.35rem; }
+.polje label { font-weight: 600; font-size: 0.92rem; }
+.polje input, .polje textarea, .polje select {
+  width: 100%; box-sizing: border-box;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--linija); border-radius: 12px;
+  background: #fff;
+  font: inherit; color: var(--tekst);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.polje input:focus, .polje textarea:focus, .polje select:focus {
+  outline: none; border-color: var(--plava); box-shadow: 0 0 0 4px rgba(12, 64, 118, 0.12);
+}
+.polje.ima-gresku input { border-color: var(--crvena); }
+.polje-greska { color: var(--crvena); font-size: 0.85rem; font-weight: 500; }
+.polje-napomena { font-size: 0.85rem; }
+.forma-greska {
+  margin: 0; padding: 0.7rem 0.9rem; border-radius: 12px;
+  background: rgba(198, 54, 60, 0.08); color: var(--crvena); font-weight: 500;
+}
+.kartica-forme .dugme:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.forma-prelaz { text-align: center; }
+.forma-prelaz a { color: var(--plava); font-weight: 600; }
+.forma-demo {
+  margin: 0; padding: 0.6rem 0.8rem; border-radius: 10px;
+  background: rgba(12, 64, 118, 0.06); color: var(--tiho); font-size: 0.82rem;
+}
