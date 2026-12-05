@@ -1,122 +1,48 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect } from 'react'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import Pocetna from './pages/Pocetna'
+import Ponudjac from './pages/Ponudjac'
+import Usluga from './pages/Usluga'
+import Usluge from './pages/Usluge'
+import BiracValute from './valuta/BiracValute'
 
-function App() {
-  const [count, setCount] = useState(0)
+// Pri prelasku na novu stranicu vrati se na vrh (osim između pogleda na mapi).
+function NaVrh() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (!pathname.startsWith('/grad/') && pathname !== '/') window.scrollTo({ top: 0 })
+  }, [pathname])
+  return null
+}
 
+export default function App() {
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <NaVrh />
+      <header className="zaglavlje">
+        <Link to="/" className="logo">
+          <span className="logo-znak" aria-hidden="true" />
+          Turistički vodič Srbije
+        </Link>
+        <BiracValute />
+      </header>
+      <Routes>
+        <Route path="/" element={<Pocetna />} />
+        <Route path="/grad/:slug" element={<Pocetna />} />
+        <Route path="/usluge/:slug" element={<Usluge />} />
+        <Route path="/usluga/:id" element={<Usluga />} />
+        <Route path="/ponudjac/:id" element={<Ponudjac />} />
+        <Route path="*" element={<main className="sadrzaj stranica"><p className="tiho">Stranica ne postoji.</p></main>} />
+      </Routes>
+      <footer className="podnozje">
+        <p>
+          Demo verzija: ponuđači, usluge i recenzije su izmišljeni primeri. Fotografije:{' '}
+          <a href="https://commons.wikimedia.org" target="_blank" rel="noreferrer">Wikimedia Commons</a> (autori navedeni uz
+          uvećane slike). Opisi gradova:{' '}
+          <a href="https://sr.wikipedia.org" target="_blank" rel="noreferrer">Wikipedia</a>.{' '}
+          <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">Rates By Exchange Rate API</a>.
+        </p>
+      </footer>
     </>
   )
 }
-
-export default App
