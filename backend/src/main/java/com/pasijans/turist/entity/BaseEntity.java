@@ -32,8 +32,11 @@ public abstract class BaseEntity {
 
 	@PrePersist
 	protected void onCreate() {
-		createdAt = Instant.now();
-		updatedAt = createdAt;
+		// Ako je createdAt vec postavljen (npr. demo podaci sa datumom "clan od"), zadrzava se.
+		if (createdAt == null) {
+			createdAt = Instant.now();
+		}
+		updatedAt = Instant.now();
 	}
 
 	@PreUpdate
