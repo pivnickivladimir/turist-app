@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Ponuda ponudjaca: tura, smestaj ili iskustvo (frontend: USLUGE).
+ * Ponuda ponudjaca (tura, aktivnost, iskustvo) u kategoriji priroda, znamenitosti ili sport i rekreacija.
  * Prosecna ocena i pocetna cena se ne cuvaju, vec se racunaju.
  */
 @Getter

@@ -3,6 +3,7 @@ import { useGrad, useKategorija } from '../api'
 import { JEDINICA_CENE, formatTrajanje, pocetnaCena } from '../utils/usluge'
 import { useValuta } from '../valuta/ValutaContext'
 import Ocena from './Ocena'
+import ZamenskaSlika from './ZamenskaSlika'
 
 // usluga: kratak oblik iz GET /api/usluge (ponuđač je ugnežđen, ocenu računa backend).
 export default function KarticaUsluge({ usluga, style, prikaziGrad = false, animacija = true }) {
@@ -14,7 +15,9 @@ export default function KarticaUsluge({ usluga, style, prikaziGrad = false, anim
   return (
     <Link to={`/usluga/${usluga.slug}`} className={`kartica-usluge${animacija ? ' uplivavanje' : ''}`} style={style}>
       <div className="kartica-usluge-slika">
-        <img src={usluga.slike[0]?.url} alt={usluga.naziv} loading="lazy" />
+        {usluga.slike.length > 0
+          ? <img src={usluga.slike[0].url} alt={usluga.naziv} loading="lazy" />
+          : <ZamenskaSlika kategorija={kategorija} tekst={usluga.naziv} />}
         {kategorija && <span className="znacka">{kategorija.ikona} {kategorija.jednina}</span>}
       </div>
       <div className="kartica-usluge-telo">

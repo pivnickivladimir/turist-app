@@ -155,7 +155,7 @@ function FormaZahteva({ odbijen, onPoslato }) {
       <h1>Postani davalac usluga</h1>
       <p className="tiho">
         Popunite podatke i priložite dokumente. Administrator pregleda zahtev, a posle odobrenja možete da dodajete svoje
-        ture, smeštaj i iskustva. I dalje ostajete i turista.
+        ture i aktivnosti: priroda, znamenitosti, sport i rekreacija. I dalje ostajete i turista.
       </p>
 
       {odbijen?.status === 'ODBIJEN' && (

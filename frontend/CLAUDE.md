@@ -61,6 +61,7 @@ src/
     Otkrij.jsx            animacija pojavljivanja pri skrolovanju (IntersectionObserver)
     Polje.jsx             polje forme sa oznakom i greškom (ApiGreska.polja = fieldErrors); kao="textarea" ili "select"
     Stanje.jsx            Ucitavanje (skelet), Greska (404 -> "nije pronađen", ostalo -> "Pokušaj ponovo"), StanjeStranice
+    ZamenskaSlika.jsx     usluga bez fotografija (props: kategorija, tekst)
     Galerija.jsx, Lightbox.jsx, KutijaCene.jsx, Recenzije.jsx, Ocena.jsx, Avatar.jsx
   utils/
     usluge.js             pocetnaCena, cenaZa, maksimumLjudi, formatTrajanje, JEDINICA_CENE (cene računa frontend)
@@ -80,7 +81,8 @@ Oblik svih odgovora je u `../docs/API.md` i to je jedini izvor istine. Podaci se
 - Adrese i ključevi koriste **`slug`** (`/usluga/kalemegdan-dorcol`), a `id` je broj iz baze. U `key` i linkovima koristi `slug`.
 - U usluzi je `ponudjac` **ugnežđen objekat**: u listi kratak (slug, ime, boja, verifikovan), u detalju ceo, sa `ocena`. Avatar se pravi od inicijala, bez fotografija ljudi.
 - `ocena: { prosek, broj }` računa backend, za usluge i ponuđače. Cene po broju ljudi računa frontend (`utils/usluge.js`), a iznosi su u **RSD**.
-- Kategorije (**nisu konačne**, tim još odlučuje) stižu sa `/api/kategorije`, pa se filteri i oznake prave iz njih.
+- Kategorije (`priroda`, `znamenitosti`, `sport-rekreacija`; **nema smeštaja**) stižu sa `/api/kategorije`, pa se filteri i oznake prave iz njih.
+- Usluga može da nema fotografija (`slike: []`, npr. nova usluga ponuđača): tada se prikazuje `ZamenskaSlika` (prelaz boja po kategoriji + ikona), u kartici i u galeriji.
 - **Nalozi (dogovor tima):** svako se registruje kao turista. Korisnik aplicira da postane davalac usluga (`/postani-ponudjac`), admin odobrava (`/admin/zahtevi`), pa dobija ulogu `PONUDJAC`. Uloge su skup `korisnik.uloge`; ponuđač = `jePonudjac` (uloga `PONUDJAC`), slug profila je `korisnik.ponudjac`. Prijava je JWT. Detalji: „Nalozi i prijava“ i „Zahtev ponuđača“ u `../docs/API.md`.
 
 Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u podnožju. Fotografije su prave, sa Wikimedia Commons-a (slobodne licence), a autor i licenca se prikazuju u Lightbox-u.
@@ -108,11 +110,10 @@ Svi ponuđači, usluge i recenzije su **izmišljeni demo podaci**, i to piše u 
 
 ## Sledeći koraci (dogovoreno)
 
-Stanje celog projekta, dogovor o nalozima, otvorena pitanja (nacrt/objava usluge, fotografije) i tačan sadržaj panela ponuđača: **`../CLAUDE.md`, „Stanje projekta i sledeći koraci“**.
+Stanje celog projekta, dogovor o nalozima, odluke tima (kategorije, odobravanje usluga, plaćanje karticom, promocija) i otvorena pitanja: **`../CLAUDE.md`, „Stanje projekta i sledeći koraci“**.
 
-1. **Panel ponuđača** („Moje usluge“): sadržaj je opisan u `../CLAUDE.md`. Zaštićena ruta `<ZasticenaRuta uloga="PONUDJAC">`. Pre panela: zamenska slika za uslugu bez fotografija (`Galerija`, `KarticaUsluge`).
-2. Konačne kategorije usluga (čeka odluku tima).
-3. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
-4. Više fade prelaza između sekcija na početnoj stranici.
-5. Na telefonu je `KutijaCene` na dnu stranice usluge: razmotriti traku sa cenom koja je uvek vidljiva.
-6. Kasnije: kontakt/rezervacije (sada dugme samo prikazuje „uskoro“), pravi ponuđači, servis za mape.
+1. Redosled celina (nalog `/nalog`, Moje usluge, omiljene, rezervacije, promocija) je u `../CLAUDE.md`.
+2. Doterivanje kartice za pregled (`KarticaUsluge`), zajedno sa korisnikom.
+3. Više fade prelaza između sekcija na početnoj stranici.
+4. Na telefonu je `KutijaCene` na dnu stranice usluge: razmotriti traku sa cenom koja je uvek vidljiva.
+5. Kasnije: pravi ponuđači, servis za mape.

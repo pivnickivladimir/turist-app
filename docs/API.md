@@ -23,7 +23,8 @@ ponuđača, `/api/ja/*`) su dogovoreni, ali ih backend još nije napravio.
   i `/api/auth/prijava`, rade bez prijave. Endpointi označeni sa 🔒 traže JWT token.
 - **Greške** vraćaju postojeći `ApiError` (`timestamp`, `status`, `error`, `message`, `fieldErrors`).
   Nepostojeći slug vraća `404`.
-- Kategorije usluga **još nisu konačne** (tim odlučuje). Zato ih frontend čita sa `/api/kategorije`,
+- Kategorije usluga (dogovor tima, decembar 2026): `priroda`, `znamenitosti`, `sport-rekreacija`.
+  **Smeštaja nema** (platforma je za ture i aktivnosti). Frontend ih i dalje čita sa `/api/kategorije`,
   umesto da budu zakucane u kodu.
 
 ## Pregled endpointa
@@ -57,7 +58,7 @@ Parametri za `GET /api/usluge` (svi opcioni, mogu se kombinovati):
 | Parametar | Primer | Značenje |
 |---|---|---|
 | `grad` | `?grad=beograd` | samo usluge u tom gradu (slug grada) |
-| `kategorija` | `?kategorija=smestaj` | samo ta kategorija (`id` kategorije) |
+| `kategorija` | `?kategorija=priroda` | samo ta kategorija (`id` kategorije) |
 | `ponudjac` | `?ponudjac=marko` | samo usluge tog ponuđača (slug ponuđača) |
 
 Bez parametara vraća sve usluge. Sortiranje (preporučeno, cena, ocena) za sada radi frontend.
@@ -93,16 +94,16 @@ Spisak svih 24 grada sa koordinatama je u `backend/src/main/resources/seed/demo-
 
 ```json
 {
-  "id": "vodic",
-  "naziv": "Turistički vodiči",
-  "jednina": "Tura sa vodičem",
-  "ikona": "🧭"
+  "id": "priroda",
+  "naziv": "Priroda",
+  "jednina": "Priroda",
+  "ikona": "🌲"
 }
 ```
 
 | Polje | Tip | Napomena |
 |---|---|---|
-| `id` | string | kratak kod koji se koristi u filterima i u `usluga.kategorija`. Sada: `vodic`, `smestaj`, `iskustvo`. |
+| `id` | string | kratak kod koji se koristi u filterima i u `usluga.kategorija`. Sada: `priroda`, `znamenitosti`, `sport-rekreacija`. |
 | `naziv` | string | naziv grupe (naslov filtera) |
 | `jednina` | string | oznaka na kartici jedne usluge |
 | `ikona` | string | emoji |
@@ -148,7 +149,7 @@ Usluge ponuđača frontend dobija posebno, preko `GET /api/usluge?ponudjac=marko
   "id": 1,
   "slug": "kalemegdan-dorcol",
   "naziv": "Šetnja Kalemegdanom i Dorćolom",
-  "kategorija": "vodic",
+  "kategorija": "znamenitosti",
   "grad": "beograd",
   "ponudjac": { "slug": "marko", "ime": "Marko J.", "boja": "#0c4076", "verifikovan": true },
   "kratakOpis": "Dve hiljade godina istorije u tri sata: od rimskih zidina tvrđave do kafića starog Dorćola.",
@@ -213,8 +214,8 @@ Usluge ponuđača frontend dobija posebno, preko `GET /api/usluge?ponudjac=marko
 | `opis` | string[] | **niz pasusa**, ne jedan dugačak tekst |
 | `ukljuceno` | string[] | stavke liste „Šta je uključeno“ |
 | `trajanje.vrednost` | number | može biti decimalan (`3.5`) |
-| `trajanje.jedinica` | `"h"` \| `"dan"` \| `"noc"` | sati, dani, noći (smeštaj) |
-| `trajanje.minimum` | boolean, opciono | `true` znači „najmanje“ (npr. smeštaj „min. 2 noći“) |
+| `trajanje.jedinica` | `"h"` \| `"dan"` \| `"noc"` | sati, dani, noći (višednevne ture) |
+| `trajanje.minimum` | boolean, opciono | `true` znači „najmanje“ (npr. „min. 2 dana“) |
 | `recenzije[].ocena` | number | ceo broj 1–5 |
 | `recenzije[].zemlja` | string | zemlja iz koje je gost, za prikaz |
 | `recenzije[].slike` | Slika[] | može biti prazan niz |
@@ -228,7 +229,7 @@ Svaka usluga ima **cenovne stepene po broju ljudi**. Stepeni se ne preklapaju i 
 | `oznaka` | string | tekst za prikaz: „1 osoba“, „2–5 osoba“, „Grupa 6–15“ |
 | `min`, `max` | number | za koliko ljudi stepen važi (uključivo) |
 | `iznos` | number | **RSD, ceo broj** |
-| `po` | `"osoba"` \| `"grupa"` \| `"noc"` | `osoba`: iznos × broj osoba; `grupa`: iznos za celu grupu; `noc`: iznos za jednu noć smeštaja |
+| `po` | `"osoba"` \| `"grupa"` \| `"noc"` | `osoba`: iznos × broj osoba; `grupa`: iznos za celu grupu; `noc`: iznos za jednu noć (višednevne ture) |
 
 Računanje ukupne cene, početne cene („od X po osobi“) i maksimalnog broja ljudi radi frontend
 (`cenaZa`, `pocetnaCena`, `maksimumLjudi` u `usluge.js`). Backend samo vraća stepene.
@@ -465,7 +466,7 @@ Telo za POST i PUT (polja kao u punom obliku usluge, bez onih koje računa ili p
 ```json
 {
   "naziv": "Tura kroz Petrovaradinsku tvrđavu",
-  "kategorija": "vodic",
+  "kategorija": "znamenitosti",
   "grad": "novi-sad",
   "kratakOpis": "Podzemni hodnici, sat koji kasni i najlepši pogled na Dunav.",
   "opis": ["Prvi pasus...", "Drugi pasus..."],
@@ -483,20 +484,33 @@ Telo za POST i PUT (polja kao u punom obliku usluge, bez onih koje računa ili p
 - Validacija (**400** sa `fieldErrors`): `naziv`, `kategorija`, `grad`, `kratakOpis` obavezni; `opis` bar jedan
   pasus; `cene` bar jedan stepen, stepeni se ne preklapaju, `min ≤ max`, `iznos > 0`.
 
-> **Otvoreno pitanje (predlog, čeka potvrdu tima): nacrt pa objava.**
-> Usluga dobija polje `objavljena: boolean`, podrazumevano `false` za nove usluge (demo usluge su objavljene).
-> Javni `GET /api/usluge` i `GET /api/usluge/{slug}` vraćaju samo objavljene; `GET /api/ja/usluge` vraća sve
-> usluge ponuđača, sa poljem `objavljena`. Ponuđač objavljuje i sklanja uslugu kroz `PUT /api/ja/usluge/{slug}`
-> (isto telo + `objavljena`). Ako tim prihvati, ovaj blok se briše, a polje se upisuje u ugovor iznad.
-> Dok se ne odluči, backend može da napravi endpointe bez ovog polja (nova usluga je odmah javna).
+> **Dogovor tima (decembar 2026): novu uslugu odobrava admin.** Tačan oblik (status usluge, admin lista,
+> šta se dešava sa izmenom već odobrene usluge) upisuje se ovde u PR-u „Moje usluge“.
+> Javni `GET /api/usluge` i `GET /api/usluge/{slug}` vraćaju samo odobrene usluge.
 
 ---
 
 ## Šta još nije u ugovoru (dogovaramo kasnije)
 
-- Kontakt sa ponuđačem i rezervacije (na frontendu je sada dugme koje prikazuje „uskoro“).
+- Rezervacije (dogovor tima: turista šalje zahtev, ponuđač prihvata ili odbija, **plaća se karticom preko
+  platforme**, ne na licu mesta; treba izabrati platni servis). Na frontendu je sada dugme „uskoro“.
+- Omiljene usluge (turista prati oglas).
+- Plaćena promocija usluga (dogovor tima, cene ispod).
+- Polja naloga: ime, prezime, telefon (stranica `/nalog`).
 - Pisanje recenzija.
 - Postavljanje fotografija (za usluge i, eventualno, profil).
 - Ostala administracija (uloga `ADMIN`): sakrivanje usluga, blokiranje naloga, dodela uloge `ADMIN` iz aplikacije.
 - Zaboravljena lozinka, potvrda emaila.
 - Paginacija i pretraga usluga po tekstu.
+
+### Plaćena promocija (dogovor tima, decembar 2026)
+
+| Promocija | 7 dana | 30 dana |
+|---|---|---|
+| U listi usluga (u svojoj kategoriji, u gradu) | 990 RSD | 2.990 RSD |
+| U gradu (blok „Preporučeno“ na stranici grada, najviše 3 po gradu) | 2.490 RSD | 7.990 RSD (Beograd, Novi Sad, Niš: 9.990 RSD) |
+
+- Promovisane usluge imaju oznaku „Promovisano“ i stoje u posebnom redu na vrhu, van sortiranja korisnika;
+  među njima je redosled nasumičan (rotacija).
+- U listi: najviše 5 promovisanih po kategoriji u gradu.
+- Faza 1: admin uključuje promociju posle ručne uplate. Faza 2: plaćanje karticom.

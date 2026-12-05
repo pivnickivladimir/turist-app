@@ -19,7 +19,7 @@ public final class ApiDto {
 	public record GradDto(Long id, String slug, String naziv, String wiki, Double lat, Double lng) {
 	}
 
-	/** {@code id} je kratak kod kategorije (npr. "vodic"), ne id iz baze. */
+	/** {@code id} je kratak kod kategorije (npr. "priroda"), ne id iz baze. */
 	public record KategorijaDto(String id, String naziv, String jednina, String ikona) {
 	}
 

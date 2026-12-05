@@ -1,22 +1,22 @@
 {
   "kategorije": [
     {
-      "slug": "vodic",
-      "naziv": "Turistički vodiči",
-      "jednina": "Tura sa vodičem",
-      "ikona": "🧭"
+      "slug": "priroda",
+      "naziv": "Priroda",
+      "jednina": "Priroda",
+      "ikona": "🌲"
     },
     {
-      "slug": "smestaj",
-      "naziv": "Smeštaj kod domaćina",
-      "jednina": "Smeštaj",
-      "ikona": "🏡"
+      "slug": "znamenitosti",
+      "naziv": "Znamenitosti",
+      "jednina": "Znamenitost",
+      "ikona": "🏛️"
     },
     {
-      "slug": "iskustvo",
-      "naziv": "Iskustva i radionice",
-      "jednina": "Iskustvo",
-      "ikona": "✨"
+      "slug": "sport-rekreacija",
+      "naziv": "Sport i rekreacija",
+      "jednina": "Sport i rekreacija",
+      "ikona": "🚴"
     }
   ],
   "gradovi": [
@@ -206,20 +206,6 @@
       "clanOd": 2023
     },
     {
-      "slug": "ana-dejan",
-      "ime": "Ana i Dejan",
-      "grad": "beograd",
-      "zanimanje": "Domaćini",
-      "opis": "Mladi par koji je stan svojih baba i deda na obali Save pretvorio u topao smeštaj za putnike. Rado preporučuju kafane, pijace i šetnje van turističkih ruta.",
-      "jezici": [
-        "srpski",
-        "engleski"
-      ],
-      "verifikovan": true,
-      "boja": "#7a4cc2",
-      "clanOd": 2024
-    },
-    {
       "slug": "luka",
       "ime": "Luka S.",
       "grad": "beograd",
@@ -262,21 +248,6 @@
       "verifikovan": true,
       "boja": "#8a1c3c",
       "clanOd": 2025
-    },
-    {
-      "slug": "djordje-vesna",
-      "ime": "Đorđe i Vesna",
-      "grad": "novi-sad",
-      "zanimanje": "Domaćini na salašu",
-      "opis": "Obnovili su stari vojvođanski salaš i u njemu ugošćavaju putnike. Doručak je iz sopstvene bašte, a uveče se loži krušna peć.",
-      "jezici": [
-        "srpski",
-        "engleski",
-        "mađarski"
-      ],
-      "verifikovan": true,
-      "boja": "#b7791f",
-      "clanOd": 2024
     },
     {
       "slug": "nikola",
@@ -356,7 +327,7 @@
     {
       "slug": "kalemegdan-dorcol",
       "naziv": "Šetnja Kalemegdanom i Dorćolom",
-      "kategorija": "vodic",
+      "kategorija": "znamenitosti",
       "grad": "beograd",
       "ponudjac": "marko",
       "kratakOpis": "Dve hiljade godina istorije u tri sata: od rimskih zidina tvrđave do kafića starog Dorćola.",
@@ -462,7 +433,7 @@
     {
       "slug": "gastro-skadarlija",
       "naziv": "Gastro tura: Skadarlija i lokalni ukusi",
-      "kategorija": "vodic",
+      "kategorija": "znamenitosti",
       "grad": "beograd",
       "ponudjac": "marko",
       "kratakOpis": "Četiri lokala, desetak specijaliteta i priče o boemskom Beogradu u najpoznatijoj ulici grada.",
@@ -550,80 +521,9 @@
       ]
     },
     {
-      "slug": "apartman-sava",
-      "naziv": "Apartman sa pogledom na Savu",
-      "kategorija": "smestaj",
-      "grad": "beograd",
-      "ponudjac": "ana-dejan",
-      "kratakOpis": "Svetao dvosoban stan na obali Save, deset minuta hoda od Kalemegdana i Savamale.",
-      "opis": [
-        "Stan od 60 m² na petom spratu, sa terasom okrenutom ka reci i mostovima. Jutarnja kafa uz pogled na Savu je obavezna.",
-        "Spavaća soba sa bračnim krevetom, dnevni boravak sa kaučem na razvlačenje, potpuno opremljena kuhinja i brz internet. Domaćini žive u istoj zgradi i uvek su dostupni."
-      ],
-      "trajanje": {
-        "vrednost": 2,
-        "jedinica": "NOC",
-        "minimum": true
-      },
-      "ukljuceno": [
-        "Posteljina i peškiri",
-        "Wi-Fi",
-        "Kafa i čaj dobrodošlice",
-        "Lokalne preporuke"
-      ],
-      "cene": [
-        {
-          "oznaka": "1–2 gosta",
-          "minLjudi": 1,
-          "maxLjudi": 2,
-          "iznosRsd": 7500,
-          "po": "NOC"
-        },
-        {
-          "oznaka": "3–4 gosta",
-          "minLjudi": 3,
-          "maxLjudi": 4,
-          "iznosRsd": 9500,
-          "po": "NOC"
-        }
-      ],
-      "slike": [
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Sava_river_in_Belgrade%2C_view_from_Kalemegdan_fortress.jpg/1280px-Sava_river_in_Belgrade%2C_view_from_Kalemegdan_fortress.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "Petar Milošević",
-          "licenca": "CC BY 3.0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Sava_river_in_Belgrade,_view_from_Kalemegdan_fortress.jpg"
-        },
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Sava_River_and_Gazela_Bridge_%28Belgrade%29.jpg/1280px-Sava_River_and_Gazela_Bridge_%28Belgrade%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "Petar Milošević",
-          "licenca": "CC BY 4.0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Sava_River_and_Gazela_Bridge_(Belgrade).jpg"
-        }
-      ],
-      "recenzije": [
-        {
-          "autor": "Kenji",
-          "zemlja": "Japan",
-          "datum": "2026-10-28",
-          "ocena": 5,
-          "tekst": "Čisto, mirno i pogled je kao sa razglednice. Ana nam je preporučila sjajnu kafanu u blizini.",
-          "slike": []
-        },
-        {
-          "autor": "Marie",
-          "zemlja": "Francuska",
-          "datum": "2026-06-09",
-          "ocena": 4,
-          "tekst": "Odlična lokacija i ljubazni domaćini. Lift je mali, ali to je sitnica.",
-          "slike": []
-        }
-      ]
-    },
-    {
       "slug": "kajak-ratno-ostrvo",
       "naziv": "Kajakom oko Velikog ratnog ostrva",
-      "kategorija": "iskustvo",
+      "kategorija": "sport-rekreacija",
       "grad": "beograd",
       "ponudjac": "luka",
       "kratakOpis": "Veslanje oko netaknutog rečnog ostrva u srcu grada, uz pogled na tvrđavu sa vode.",
@@ -699,7 +599,7 @@
     {
       "slug": "petrovaradin-hodnici",
       "naziv": "Petrovaradinska tvrđava i podzemni hodnici",
-      "kategorija": "vodic",
+      "kategorija": "znamenitosti",
       "grad": "novi-sad",
       "ponudjac": "milica",
       "kratakOpis": "Sat koji ide unazad, kilometri podzemnih galerija i najlepši pogled na Novi Sad.",
@@ -789,7 +689,7 @@
     {
       "slug": "vino-karlovci",
       "naziv": "Degustacija vina u Sremskim Karlovcima",
-      "kategorija": "iskustvo",
+      "kategorija": "znamenitosti",
       "grad": "novi-sad",
       "ponudjac": "stefan",
       "kratakOpis": "Šest vina, bermet i domaći sirevi u porodičnom podrumu starom više od sto godina.",
@@ -864,77 +764,9 @@
       ]
     },
     {
-      "slug": "soba-salas",
-      "naziv": "Soba na salašu nadomak Novog Sada",
-      "kategorija": "smestaj",
-      "grad": "novi-sad",
-      "ponudjac": "djordje-vesna",
-      "kratakOpis": "Mir vojvođanske ravnice, domaći doručak iz bašte i krušna peć, petnaest minuta od grada.",
-      "opis": [
-        "Obnovljeni salaš sa tri sobe za goste, okružen voćnjakom i poljima. Idealno za one koji žele da posle obilaska grada odmore u tišini.",
-        "Doručak se služi u letnjoj kuhinji: domaća jaja, sir, kajmak, džemovi i hleb iz peći. Uz najavu je moguća i večera."
-      ],
-      "trajanje": {
-        "vrednost": 1,
-        "jedinica": "NOC",
-        "minimum": true
-      },
-      "ukljuceno": [
-        "Domaći doručak",
-        "Parking",
-        "Bicikli za goste"
-      ],
-      "cene": [
-        {
-          "oznaka": "1–2 gosta",
-          "minLjudi": 1,
-          "maxLjudi": 2,
-          "iznosRsd": 6000,
-          "po": "NOC"
-        },
-        {
-          "oznaka": "3–5 gostiju",
-          "minLjudi": 3,
-          "maxLjudi": 5,
-          "iznosRsd": 9000,
-          "po": "NOC"
-        }
-      ],
-      "slike": [
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Etno_ku%C4%87a_kod_nas.jpg/1280px-Etno_ku%C4%87a_kod_nas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "Valentin Danko",
-          "licenca": "CC BY-SA 4.0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Etno_ku%C4%87a_kod_nas.jpg"
-        },
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Drveni_zabat.jpg/1280px-Drveni_zabat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "Jozefsu",
-          "licenca": "CC BY-SA 4.0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Drveni_zabat.jpg"
-        },
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/007_Sala%C5%A1_sedam_dudova_07.jpg/1280px-007_Sala%C5%A1_sedam_dudova_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "Gzanag",
-          "licenca": "CC BY-SA 4.0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:007_Sala%C5%A1_sedam_dudova_07.jpg"
-        }
-      ],
-      "recenzije": [
-        {
-          "autor": "Marie",
-          "zemlja": "Francuska",
-          "datum": "2026-07-14",
-          "ocena": 5,
-          "tekst": "Najbolji doručak tokom celog putovanja. Vesna je kao druga mama.",
-          "slike": []
-        }
-      ]
-    },
-    {
       "slug": "fruska-gora-staze",
       "naziv": "Fruška gora: planinarenje sa vodičem",
-      "kategorija": "vodic",
+      "kategorija": "priroda",
       "grad": "novi-sad",
       "ponudjac": "milica",
       "kratakOpis": "Šumske staze nacionalnog parka, vidikovci i poseta jednom od fruškogorskih manastira.",
@@ -1017,7 +849,7 @@
     {
       "slug": "nis-tvrdjava",
       "naziv": "Niška tvrđava i carski Niš",
-      "kategorija": "vodic",
+      "kategorija": "znamenitosti",
       "grad": "nis",
       "ponudjac": "nikola",
       "kratakOpis": "Od rodnog mesta cara Konstantina do osmanske tvrđave: Niš kroz oči arheologa.",
@@ -1098,7 +930,7 @@
     {
       "slug": "rucak-kod-gordane",
       "naziv": "Ručak kod domaćice: južnjačka kuhinja",
-      "kategorija": "iskustvo",
+      "kategorija": "znamenitosti",
       "grad": "nis",
       "ponudjac": "gordana",
       "kratakOpis": "Kuvajte zajedno sa domaćicom i probajte jela po receptima koja se prenose generacijama.",
@@ -1186,72 +1018,9 @@
       ]
     },
     {
-      "slug": "kuca-niska-banja",
-      "naziv": "Kuća za odmor u Niškoj Banji",
-      "kategorija": "smestaj",
-      "grad": "nis",
-      "ponudjac": "gordana",
-      "kratakOpis": "Cela kuća sa dvorištem, nadomak banjskog parka i termalnih izvora.",
-      "opis": [
-        "Prizemna kuća sa dve spavaće sobe, dnevnim boravkom i dvorištem sa roštiljem, pet minuta hoda od banjskog parka.",
-        "Odlična baza za obilazak Niša, Sićevačke klisure i okoline. Domaćica živi u blizini i rado priprema doručak uz doplatu."
-      ],
-      "trajanje": {
-        "vrednost": 2,
-        "jedinica": "NOC",
-        "minimum": true
-      },
-      "ukljuceno": [
-        "Cela kuća",
-        "Dvorište sa roštiljem",
-        "Parking",
-        "Wi-Fi"
-      ],
-      "cene": [
-        {
-          "oznaka": "1–2 gosta",
-          "minLjudi": 1,
-          "maxLjudi": 2,
-          "iznosRsd": 5000,
-          "po": "NOC"
-        },
-        {
-          "oznaka": "3–6 gostiju",
-          "minLjudi": 3,
-          "maxLjudi": 6,
-          "iznosRsd": 7500,
-          "po": "NOC"
-        }
-      ],
-      "slike": [
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Ni%C5%A1ka_Banja_potok.JPG/1280px-Ni%C5%A1ka_Banja_potok.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "The original uploader was Intermedichbo at Serbian Wikipedia.",
-          "licenca": "CC BY 3.0 rs",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Ni%C5%A1ka_Banja_potok.JPG"
-        },
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Ni%C5%A1ka_Banja_kupatilo.JPG/1280px-Ni%C5%A1ka_Banja_kupatilo.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "The original uploader was Intermedichbo at Serbian Wikipedia.",
-          "licenca": "CC BY-SA 3.0 rs",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Ni%C5%A1ka_Banja_kupatilo.JPG"
-        }
-      ],
-      "recenzije": [
-        {
-          "autor": "Petar",
-          "zemlja": "Srbija",
-          "datum": "2026-07-02",
-          "ocena": 4,
-          "tekst": "Mirno i udobno, idealno za porodicu. Preporuka za Gordanin doručak.",
-          "slike": []
-        }
-      ]
-    },
-    {
       "slug": "secesija-subotica",
       "naziv": "Secesija Subotice: šetnja sa vodičem",
-      "kategorija": "vodic",
+      "kategorija": "znamenitosti",
       "grad": "subotica",
       "ponudjac": "ivana",
       "kratakOpis": "Gradska kuća, Sinagoga i Rajhlova palata: najlepša secesijska arhitektura u regionu.",
@@ -1325,7 +1094,7 @@
     {
       "slug": "jahanje-ergela",
       "naziv": "Jahanje na ergeli kod Subotice",
-      "kategorija": "iskustvo",
+      "kategorija": "sport-rekreacija",
       "grad": "subotica",
       "ponudjac": "tibor",
       "kratakOpis": "Jahanje kroz panonske livade za početnike i iskusne, uz upoznavanje sa životom na ergeli.",
@@ -1414,85 +1183,9 @@
       ]
     },
     {
-      "slug": "vikendica-palic",
-      "naziv": "Vikendica na obali Palićkog jezera",
-      "kategorija": "smestaj",
-      "grad": "subotica",
-      "ponudjac": "tibor",
-      "kratakOpis": "Drvena kuća sa terasom na samom jezeru, zalasci sunca i mir, deset minuta od Subotice.",
-      "opis": [
-        "Drvena vikendica sa dve spavaće sobe i velikom terasom iznad vode. Na raspolaganju su čamac na vesla i bicikli.",
-        "Do Palićkog parka, Ženskog štranda i restorana na obali stižete peške za petnaest minuta."
-      ],
-      "trajanje": {
-        "vrednost": 2,
-        "jedinica": "NOC",
-        "minimum": true
-      },
-      "ukljuceno": [
-        "Čamac na vesla",
-        "Bicikli",
-        "Roštilj",
-        "Wi-Fi"
-      ],
-      "cene": [
-        {
-          "oznaka": "1–4 gosta",
-          "minLjudi": 1,
-          "maxLjudi": 4,
-          "iznosRsd": 8500,
-          "po": "NOC"
-        },
-        {
-          "oznaka": "5–6 gostiju",
-          "minLjudi": 5,
-          "maxLjudi": 6,
-          "iznosRsd": 11000,
-          "po": "NOC"
-        }
-      ],
-      "slike": [
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Pali%C4%87ko_jezero_panorama.jpg/1280px-Pali%C4%87ko_jezero_panorama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "Boris Dimitrov",
-          "licenca": "CC BY-SA 4.0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Pali%C4%87ko_jezero_panorama.jpg"
-        },
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Pali%C4%87ko_jezero_jedrenje.jpg/1280px-Pali%C4%87ko_jezero_jedrenje.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "Boris Dimitrov",
-          "licenca": "CC BY-SA 4.0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Pali%C4%87ko_jezero_jedrenje.jpg"
-        },
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Pali%C4%87ko_jezero_01.jpg/1280px-Pali%C4%87ko_jezero_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "Leontije mirotvorac",
-          "licenca": "CC BY-SA 4.0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Pali%C4%87ko_jezero_01.jpg"
-        }
-      ],
-      "recenzije": [
-        {
-          "autor": "Emma",
-          "zemlja": "Holandija",
-          "datum": "2026-07-28",
-          "ocena": 5,
-          "tekst": "Zalasci sunca sa terase su čarobni. Želimo da se vratimo!",
-          "slike": [
-            {
-              "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Palic_lake.jpg/1280px-Palic_lake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-              "autor": "Dulio at English Wikipedia",
-              "licenca": "Public domain",
-              "izvor": "https://commons.wikimedia.org/wiki/File:Palic_lake.jpg"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "slug": "sarganska-osmica",
       "naziv": "Šarganska osmica i Mokra Gora",
-      "kategorija": "vodic",
+      "kategorija": "priroda",
       "grad": "uzice",
       "ponudjac": "dragan",
       "kratakOpis": "Celodnevni izlet: vožnja čuvenom uskotračnom prugom u obliku osmice i obilazak Drvengrada.",
@@ -1577,81 +1270,6 @@
           "ocena": 5,
           "tekst": "Dragan je organizovao sve do detalja. Ručak na planini je bio savršen.",
           "slike": []
-        }
-      ]
-    },
-    {
-      "slug": "domacinstvo-zlatibor",
-      "naziv": "Seosko domaćinstvo na Zlatiboru",
-      "kategorija": "smestaj",
-      "grad": "uzice",
-      "ponudjac": "dragan",
-      "kratakOpis": "Brvnara sa pogledom na zlatiborske pašnjake, domaća kuhinja i čist planinski vazduh.",
-      "opis": [
-        "Tradicionalna brvnara na imanju od tri hektara, sa pogledom na pašnjake i borove šume. Kamin, drveni nameštaj i tišina.",
-        "Doručak je domaći: kajmak, pršuta, proja i mleko sa imanja. Uz najavu se organizuju izleti po Zlatiboru."
-      ],
-      "trajanje": {
-        "vrednost": 2,
-        "jedinica": "NOC",
-        "minimum": true
-      },
-      "ukljuceno": [
-        "Domaći doručak",
-        "Drva za kamin",
-        "Parking"
-      ],
-      "cene": [
-        {
-          "oznaka": "1–2 gosta",
-          "minLjudi": 1,
-          "maxLjudi": 2,
-          "iznosRsd": 5500,
-          "po": "NOC"
-        },
-        {
-          "oznaka": "3–5 gostiju",
-          "minLjudi": 3,
-          "maxLjudi": 5,
-          "iznosRsd": 8000,
-          "po": "NOC"
-        }
-      ],
-      "slike": [
-        {
-          "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Zlatibor_landscape.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-          "autor": "Grati",
-          "licenca": "CC0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Zlatibor_landscape.jpg"
-        },
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Planina_Zlatibor%2C_Srbija.jpg/1280px-Planina_Zlatibor%2C_Srbija.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "Lola Stanković",
-          "licenca": "CC BY-SA 4.0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:Planina_Zlatibor,_Srbija.jpg"
-        },
-        {
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/The_cattle_on_Mt._Zlatibor.jpg/1280px-The_cattle_on_Mt._Zlatibor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "autor": "Marko Randjic",
-          "licenca": "CC BY-SA 4.0",
-          "izvor": "https://commons.wikimedia.org/wiki/File:The_cattle_on_Mt._Zlatibor.jpg"
-        }
-      ],
-      "recenzije": [
-        {
-          "autor": "Sarah",
-          "zemlja": "Velika Britanija",
-          "datum": "2026-10-22",
-          "ocena": 5,
-          "tekst": "Mesto za potpuni odmor. Doručak je bio toliko obilan da nam ručak nije trebao.",
-          "slike": [
-            {
-              "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Pine_Trees_on_Mt._Zlatibor.jpg/1280px-Pine_Trees_on_Mt._Zlatibor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-              "autor": "Marko Randjic",
-              "licenca": "CC BY-SA 4.0",
-              "izvor": "https://commons.wikimedia.org/wiki/File:Pine_Trees_on_Mt._Zlatibor.jpg"
-            }
-          ]
         }
       ]
     }

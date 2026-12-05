@@ -31,7 +31,7 @@ Spring Boot **4.2**, Java 25, Hibernate 7, Jackson **3** (paket `tools.jackson.*
 - `security/`: `JwtServis` (izdaje i proverava HS256 tokene; ključ `app.jwt.tajna` / `JWT_TAJNA`, najmanje 32 znaka, trajanje `JWT_TRAJANJE_DANA`), `KorisnikJwtKonverter` (uloge iz **baze** pri svakom zahtevu → `ROLE_X`, pa nova uloga važi odmah) i `GreskaPristupa` (401/403 iz Spring Security-ja u obliku `ApiError`).
 - `config/PripremaNaloga.java`: pri pokretanju jednokratno prebacuje staru kolonu `korisnik.uloga` u `korisnik_uloga` i daje `ADMIN` nalogu iz `ADMIN_EMAIL` (`app.admin-email`).
 - `config/SecurityConfig.java`: stateless JWT (`spring-boot-starter-security-oauth2-resource-server`), CORS za `localhost:5173`. Lista `JAVNO` (javni `GET`-ovi, ugovor, registracija, prijava, health) je `permitAll`, `/api/admin/**` traži `hasRole("ADMIN")`, sve ostalo traži token. Na javnim putanjama `BearerTokenResolver` **ignoriše token**, da istekao token ne bi dao 401 na javnim stranicama. Novi javni endpoint se dodaje u `JAVNO`.
-- `seed/`: `DemoPodaciSeeder` pri pokretanju upisuje `resources/seed/demo-podaci.json` **samo u praznu bazu** (ako nema nijedne usluge). Isključuje se sa `app.demo-podaci.ucitaj=false` ili `DEMO_PODACI=false`. JSON je kopija nekadašnjih frontend demo podataka i više ne zavisi od frontenda.
+- `seed/`: `DemoPodaciSeeder` pri pokretanju upisuje `resources/seed/demo-podaci.json` **samo u praznu bazu** (ako nema nijedne usluge). Isključuje se sa `app.demo-podaci.ucitaj=false` ili `DEMO_PODACI=false`. JSON je kopija nekadašnjih frontend demo podataka i više ne zavisi od frontenda. `MigracijaKategorija` (pre seedera) jednokratno prebacuje staru bazu sa kategorija `vodic`/`smestaj`/`iskustvo` na nove.
 
 **Provera backenda:** `.\mvnw.cmd test` (test pokreće ceo kontekst uz lokalni MySQL, pa Spring proverava i sve upite). Za endpointe: pokreni backend i pozovi ih sa `curl` (npr. `curl http://localhost:8080/api/usluge?grad=beograd`). Kad se dodaje endpoint iz `docs/API.md`, uporedi odgovor sa ugovorom polje po polje.
 
@@ -74,6 +74,13 @@ Bez pokrenutog backenda frontend prikazuje poruku „Server trenutno ne odgovara
 - Frontend (PR #4): čita sve podatke sa backenda preko `src/api/` (keš, stanja učitavanja i greške), Vite proxy `/api` → `localhost:8080`.
 - Prijava i nalozi (grana `backend-prijava`, pushovana, PR se otvara preko sajta): `POST /api/auth/registracija`, `POST /api/auth/prijava`, `GET /api/auth/ja`, JWT umesto `httpBasic`. Frontend bez demo režima.
 - Zahtev ponuđača (grana `zahtev-ponudjaca`, napravljena na `backend-prijava`): korisnik aplicira (forma, dokumenti, ugovor), admin odobrava ili odbija, dokumenti se brišu posle odluke. Uloge su skup (`TURISTA`, `PONUDJAC`, `ADMIN`). Provereno `curl`-om (ceo tok, 400/401/403/404/409, brisanje fajlova sa diska) i u pretraživaču (forma, status, admin lista, detalj, odobrenje).
+- Kategorije i zamenska slika (grana `kategorije`, napravljena na `zahtev-ponudjaca`): kategorije `priroda`, `znamenitosti`, `sport-rekreacija`; smeštaj je uklonjen. Postojeća baza se sama prebacuje pri pokretanju (`seed/MigracijaKategorija`, `@Order(1)`: briše usluge smeštaja i demo ponuđače bez usluga, ostale usluge dobijaju kategoriju iz `demo-podaci.json`). Usluga bez fotografija prikazuje `ZamenskaSlika` (kartica i galerija).
+
+**Dogovor tima, decembar 2026** (upisano i u `docs/API.md`):
+- Kategorije: priroda, znamenitosti, sport i rekreacija. **Nema smeštaja.**
+- **Novu uslugu odobrava admin** (javne liste vraćaju samo odobrene).
+- **Rezervacije se plaćaju karticom preko platforme** (ne na licu mesta). Treba izabrati platni servis i otvoriti nalog trgovca (pitanje za tim).
+- **Plaćena promocija**: u listi 990 RSD / 7 dana, 2.990 RSD / 30 dana (najviše 5 po kategoriji u gradu); u gradu, blok „Preporučeno“, 2.490 / 7.990 RSD (Beograd, Novi Sad, Niš 9.990 RSD za 30 dana), najviše 3 po gradu. Oznaka „Promovisano“, poseban red na vrhu van sortiranja, nasumičan redosled. Faza 1: admin uključuje posle ručne uplate; faza 2: kartica.
 
 **Dogovor tima o nalozima** (detaljno u `docs/API.md`, „Nalozi i prijava“ i „Zahtev ponuđača“):
 1. Svako se registruje kao **turista**; pri registraciji se ne bira uloga.
@@ -86,17 +93,18 @@ Bez pokrenutog backenda frontend prikazuje poruku „Server trenutno ne odgovara
 
 **Nalozi u lokalnoj bazi:** nalozi se čuvaju u MySQL-u svakog računara; stari demo nalozi iz localStorage-a ne važe. Stara kolona `korisnik.uloga` se pri prvom pokretanju sama prebacuje u tabelu `korisnik_uloga` (`config/PripremaNaloga`).
 
-**Sledeći koraci, redom:**
-1. **Backend: usluge ponuđača**: `GET`/`POST /api/ja/usluge`, `PUT`/`DELETE /api/ja/usluge/{slug}` (samo uloga `PONUDJAC`, `hasRole("PONUDJAC")`; 403 za tuđu uslugu: proveriti vlasnika u servisu) i `PUT /api/ja/ponudjac` (izmena profila). Za greške sa više polja koristiti `ValidacijaException`.
-2. **Frontend: zamenska slika za uslugu bez fotografija** (pre panela): `Galerija.jsx` puca na `slike: []` (`glavna.url`), a `KarticaUsluge.jsx` prikazuje sliku bez adrese.
-3. **Frontend: panel ponuđača** („Moje usluge“, zaštićena ruta `<ZasticenaRuta uloga="PONUDJAC">`):
-   - spisak svojih usluga, dugme za dodavanje, izmenu i brisanje;
-   - forma usluge: naziv, kategorija (iz `/api/kategorije`), grad, kratak opis, opis (pasusi), trajanje (vrednost, jedinica h/dan/noc, „najmanje“), šta je uključeno, cenovni stepeni (oznaka, od–do osoba, iznos u RSD, po osobi/grupi/noći) sa proverom da se stepeni ne preklapaju;
-   - u meni naloga dodati „Moje usluge“ za ponuđača; posle izmene isprazniti keš (`ocistiKes(['/usluge', '/ponudjaci'])`).
-4. Polja forme „Postani davalac usluga“: korisnik će navesti tačan spisak; sada su: ime za prikaz, grad, zanimanje, opis, jezici (+ podaci firme za pravno lice).
+**Sledeći koraci, redom (svaki korak je svoja grana i PR):**
+1. **Nalog**: polja `ime`, `prezime`, `telefon` (backend + registracija) i stranica `/nalog` (dugme „Moj nalog“ gore desno) sa tabom „Profil“. Kasnije tabovi: Omiljene, Rezervacije, a za ponuđača Moje usluge i rezervacije za njegove usluge.
+2. **Moje usluge** (ponuđač): `GET`/`POST /api/ja/usluge`, `PUT`/`DELETE /api/ja/usluge/{slug}` (`hasRole("PONUDJAC")`, 403 za tuđu uslugu, `ValidacijaException`), `PUT /api/ja/ponudjac`; nova usluga čeka **odobrenje admina** (admin lista kao kod zahteva ponuđača). Forma: naziv, kategorija, grad, kratak opis, opis (pasusi), trajanje, uključeno, cenovni stepeni bez preklapanja. Posle izmene `ocistiKes(['/usluge', '/ponudjaci'])`. Fotografije za sada bez otpremanja (`slike: []`, zamenska slika).
+3. **Omiljene**: turista prati uslugu (srce na kartici i detalju), tab „Omiljene“.
+4. **Rezervacije**: zahtev (datum, broj osoba), ponuđač prihvata/odbija, plaćanje karticom (platni servis). Tabovi za turistu i ponuđača.
+5. **Promocija** po ceniku iznad (faza 1: admin uključuje).
+6. Polja forme „Postani davalac usluga“: korisnik će navesti tačan spisak; sada su: ime za prikaz, grad, zanimanje, opis, jezici (+ podaci firme za pravno lice).
 
-**Otvorena pitanja (predlozi čekaju potvrdu tima, pa ih upisati u `docs/API.md`):**
-- **Da li je nova usluga odmah javna?** Predlog: **nacrt pa objava**: polje `objavljena: boolean` (podrazumevano `false`); javni `GET /api/usluge` vraća samo objavljene, `/api/ja/usluge` vraća sve. Alternativa: odobravanje od strane admina. Napomena: `Usluga.aktivna` već postoji i lista ga poštuje, ali detalj (`/api/usluge/{slug}`) ne.
-- **Fotografije usluga.** Predlog: **za sada bez otpremanja**; nova usluga ima `slike: []`, a frontend prikazuje zamensku sliku. Otpremanje fotografija je posebna celina (može da iskoristi isti način kao `SkladisteDokumenata`, ali u javnom folderu).
-- Konačne kategorije usluga (sada `vodic`, `smestaj`, `iskustvo`).
+**PR-ovi koji čekaju spajanje, redom:** `backend-prijava` → `zahtev-ponudjaca` → `kategorije` (svaka grana je napravljena na prethodnoj).
+
+**Otvorena pitanja:**
+- **Platni servis za kartice** (rezervacije, kasnije promocija): izbor servisa i nalog trgovca.
+- **Fotografije usluga**: otpremanje je posebna celina (može da iskoristi način kao `SkladisteDokumenata`, ali u javnom folderu).
 - Tekst ugovora (`resources/ugovor/ugovor-ponudjaca-1.txt`) je nacrt; izmena = nov fajl sa novom verzijom.
+- Tekstovi na frontendu još pominju „domaćine“ (`SveUsluge`, `Pocetna`, `Usluge.jsx`); srediti uz sledeću izmenu tih stranica.

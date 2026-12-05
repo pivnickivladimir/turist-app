@@ -799,3 +799,24 @@ button.nalog-dugme { padding: 0.3rem 0.9rem 0.3rem 0.3rem; }
 .odbijanje { display: grid; gap: 0.6rem; }
 .odbijanje .dugme { justify-self: start; cursor: pointer; font-size: 1rem; }
 .admin .dugme:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+/* ---------- Zamenska slika (usluga bez fotografija) ---------- */
+.zamenska-slika {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: rgba(16, 24, 40, 0.55);
+  transition: transform 0.8s var(--ease);
+}
+.zamenska-slika-ikona { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1; filter: saturate(0.85); }
+.zamenska-slika-tekst { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.01em; }
+.kartica-usluge:hover .zamenska-slika { transform: scale(1.05); }
+.galerija-prazna { grid-template-rows: 1fr; height: min(40vh, 320px); }
+.galerija-prazna .zamenska-slika-ikona { font-size: clamp(3rem, 8vw, 5.5rem); }
+@media (prefers-reduced-motion: reduce) {
+  .kartica-usluge:hover .zamenska-slika { transform: none; }
+}

@@ -44,7 +44,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class DemoPodaciSeeder implements ApplicationRunner {
 
 	private static final Logger log = LoggerFactory.getLogger(DemoPodaciSeeder.class);
-	private static final String FAJL = "seed/demo-podaci.json";
+	static final String FAJL = "seed/demo-podaci.json";
 
 	private final JsonMapper jsonMapper;
 	private final KategorijaRepository kategorije;

@@ -4,7 +4,6 @@ import { useValuta } from '../valuta/ValutaContext'
 
 export default function KutijaCene({ usluga }) {
   const { formatCena } = useValuta()
-  const smestaj = usluga.kategorija === 'smestaj'
   const max = maksimumLjudi(usluga)
   const [ljudi, setLjudi] = useState(Math.min(2, max))
   const [poruka, setPoruka] = useState(false)
@@ -13,7 +12,7 @@ export default function KutijaCene({ usluga }) {
   return (
     <aside className="kutija-cene">
       <div className="kutija-cene-naslov">
-        <span className="tiho">{smestaj ? 'Broj gostiju' : 'Broj osoba'}</span>
+        <span className="tiho">Broj osoba</span>
         <div className="brojac">
           <button onClick={() => setLjudi((n) => Math.max(1, n - 1))} disabled={ljudi <= 1} aria-label="Manje">−</button>
           <span>{ljudi}</span>
@@ -34,7 +33,7 @@ export default function KutijaCene({ usluga }) {
 
       {rez && (
         <div className="ukupno">
-          <span>{smestaj ? 'Ukupno za jednu noć' : 'Ukupno'}</span>
+          <span>{usluga.cene.some((c) => c.po === 'noc') ? 'Ukupno za jednu noć' : 'Ukupno'}</span>
           <strong>{formatCena(rez.ukupno)}</strong>
         </div>
       )}

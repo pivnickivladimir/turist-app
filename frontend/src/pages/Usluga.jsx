@@ -38,7 +38,7 @@ export default function Usluga() {
         {grad && <span>· 📍 {grad.naziv}</span>}
       </div>
 
-      <Galerija slike={usluga.slike} naziv={usluga.naziv} />
+      <Galerija slike={usluga.slike} naziv={usluga.naziv} kategorija={kategorija} />
 
       <div className="usluga-raspored">
         <div className="usluga-glavno">

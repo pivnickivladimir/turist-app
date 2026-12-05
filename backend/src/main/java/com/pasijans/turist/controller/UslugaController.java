@@ -25,7 +25,7 @@ public class UslugaController {
 		this.usluge = usluge;
 	}
 
-	/** Npr. /api/usluge?grad=beograd&kategorija=smestaj&ponudjac=marko (svi parametri opcioni). */
+	/** Npr. /api/usluge?grad=beograd&kategorija=priroda&ponudjac=marko (svi parametri opcioni). */
 	@GetMapping
 	public List<UslugaKratkoDto> lista(
 			@RequestParam(required = false) String grad,
