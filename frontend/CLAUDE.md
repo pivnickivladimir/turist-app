@@ -39,6 +39,7 @@ src/
                           -> { status: 'ucitavanje' | 'ok' | 'greska' | 'idle', podaci, greska }
     auth.js               registracija, prijava, ja, izmeniProfil (PUT /api/auth/ja), promeniLozinku, punoIme(korisnik)
     omiljene.js           omiljene (/api/ja/omiljene): lista, dodaj, ukloni
+    rezervacije.js        rezervacije turiste (/api/ja/rezervacije: nova, otkaži, plati) i ponuđača (/api/ja/ponudjac/rezervacije), nazivi statusa
     usluge.js             moje usluge (/api/ja/usluge) i admin odobravanje (/api/admin/usluge), NAZIV_STATUSA_USLUGE
     zahtevPonudjaca.js    zahtev za davaoca usluga (multipart FormData) i admin: lista, detalj, dokument (blob), odobri, odbij
     token.js              JWT u localStorage; klijent.js ga šalje kao Authorization: Bearer
@@ -55,6 +56,8 @@ src/
     Ponudjac.jsx          "/ponudjac/:slug": profil ponuđača i njegove usluge
     Nalog.jsx             "/nalog" (Moj nalog): okvir (zaglavlje, tabovi kao NavLink, <Outlet/>) i NalogProfil; nov tab = TABOVI + ugnežđena ruta u App.jsx
     Omiljene.jsx          "/nalog/omiljene" (tab): kartice omiljenih usluga
+    Rezervacije.jsx       "/nalog/rezervacije" (MojeRezervacije: otkaži, plati) i "/nalog/rezervacije-gostiju" (RezervacijeGostiju: prihvati, odbij);
+                          DemoPlacanje: modal (portal) sa unapred popunjenom karticom, prima bilo šta, podaci se ne šalju
     MojeUsluge.jsx        "/nalog/usluge" (tab, samo ponuđač): lista sa statusom, izmena, brisanje
     FormaUsluge.jsx       "/nalog/usluge/nova" i "/nalog/usluge/:slug": forma usluge (pasusi, stepeni cena sa proverom preklapanja)
     AdminUsluge.jsx       "/admin/usluge" i "/admin/usluge/:slug": usluge na odobrenju, odobri/odbij
@@ -72,7 +75,8 @@ src/
     Stanje.jsx            Ucitavanje (skelet), Greska (404 -> "nije pronađen", ostalo -> "Pokušaj ponovo"), StanjeStranice
     OznakaStatusa.jsx     oznaka statusa (props: status, nazivi)
     ZamenskaSlika.jsx     usluga bez fotografija (props: kategorija, tekst)
-    Galerija.jsx, Lightbox.jsx, KutijaCene.jsx, Recenzije.jsx, Ocena.jsx, Avatar.jsx
+    KutijaCene.jsx        cene po broju osoba i forma zahteva za rezervaciju (datum, napomena); gost ide na prijavu
+    Galerija.jsx, Lightbox.jsx, Recenzije.jsx, Ocena.jsx, Avatar.jsx
   utils/
     usluge.js             pocetnaCena, cenaZa, maksimumLjudi, formatTrajanje, JEDINICA_CENE (cene računa frontend)
     useWikiOpis.js        REST API sr.wikipedia (page/summary), keš u memoriji

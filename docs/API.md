@@ -46,6 +46,10 @@ napravljeni. Endpointi označeni sa 🆕 (`PUT /api/ja/ponudjac`) su dogovoreni,
 | PUT | `/api/auth/ja/lozinka` 🔒 | — (204) | promena lozinke |
 | GET | `/api/ja/omiljene` 🔒 | `UslugaKratko[]` | Moj nalog → Omiljene, srca na karticama |
 | PUT, DELETE | `/api/ja/omiljene/{slug}` 🔒 | — (204) | srce: dodaj u omiljene, ukloni |
+| GET, POST | `/api/ja/rezervacije` 🔒 | `Rezervacija[]`, `Rezervacija` | Moj nalog → Rezervacije; zahtev sa stranice usluge |
+| POST | `/api/ja/rezervacije/{id}/otkazi`, `/plati` 🔒 | `Rezervacija` | otkazivanje, demo plaćanje |
+| GET | `/api/ja/ponudjac/rezervacije` 🔒🧭 | `Rezervacija[]` | Moj nalog → Rezervacije gostiju |
+| POST | `/api/ja/ponudjac/rezervacije/{id}/prihvati`, `/odbij` 🔒🧭 | `Rezervacija` | odluka ponuđača |
 | GET | `/api/ugovor-ponudjaca` | `Ugovor` | tekst ugovora u formi „Postani davalac usluga“ |
 | GET, POST | `/api/ja/zahtev-ponudjaca` 🔒 | `ZahtevPonudjaca` | „Postani davalac usluga“: slanje zahteva i njegov status |
 | GET | `/api/admin/zahtevi` 🔒👑 | `ZahtevPonudjacaKratko[]` | admin: lista zahteva |
@@ -594,12 +598,84 @@ Svaki prijavljen korisnik može da prati (sačuva) uslugu: srce na kartici i na 
 
 Frontend posle prijave jednom učita listu i iz nje zna koja su srca puna.
 
+## Rezervacije 🔒
+
+Tok (dogovor tima): turista šalje **zahtev** (datum, broj osoba, napomena) → ponuđač ga **prihvata** ili **odbija**
+(sa razlogom) → turista **plaća karticom preko platforme**. Pre plaćanja turista može da otkaže.
+
+| Status | Značenje | Ko šta može |
+|---|---|---|
+| `NA_CEKANJU` | zahtev poslat, čeka ponuđača | ponuđač: prihvati, odbij; turista: otkaži |
+| `PRIHVACENA` | ponuđač prihvatio, čeka plaćanje | turista: plati, otkaži |
+| `PLACENA` | plaćeno, rezervacija potvrđena | (otkazivanje plaćene: kasnije, uz povraćaj novca) |
+| `ODBIJENA` | ponuđač odbio (`razlogOdbijanja`) | — |
+| `OTKAZANA` | turista otkazao pre plaćanja | — |
+
+**Plaćanje je za sada demo** (dok se ne izabere platni servis): `POST .../plati` nema telo i uvek uspeva.
+Forma kartice na frontendu prima bilo šta, a podaci kartice se **ne šalju** na server. Kad stigne pravi servis,
+ovaj endpoint će dobiti njegov token/sesiju umesto toga; oblik `Rezervacija` ostaje isti.
+
+### Turista (svaki prijavljen korisnik)
+
+- `GET /api/ja/rezervacije`: `Rezervacija[]`, poslednji poslat zahtev prvi.
+- `POST /api/ja/rezervacije`: **201** `Rezervacija`.
+  ```json
+  { "usluga": "kalemegdan-dorcol", "datum": "2026-12-20", "brojOsoba": 3, "napomena": "Dolazimo sa decom." }
+  ```
+  `napomena` je opciona (do 500 znakova). Greške (400, `fieldErrors`): `datum` (mora biti od sutra do godinu dana
+  unapred), `brojOsoba` (mora postojati cenovni stepen za taj broj, poruka navodi opseg), `usluga` (svoju uslugu
+  ponuđač ne može da rezerviše). Usluga koja ne postoji ili nije javna: **404**.
+  Cena se računa pri slanju i čuva: `osoba` → cena × broj osoba, `grupa` i `noc` → cena stepena.
+- `POST /api/ja/rezervacije/{id}/otkazi`: samo `NA_CEKANJU` i `PRIHVACENA`, inače **409**.
+- `POST /api/ja/rezervacije/{id}/plati`: samo `PRIHVACENA` (inače **409** sa porukom), postavlja `placeno` i
+  `placanjeRef`.
+- Tuđa ili nepostojeća rezervacija: **404**.
+
+### Ponuđač 🧭 (uloga `PONUDJAC`)
+
+- `GET /api/ja/ponudjac/rezervacije`: zahtevi za usluge ponuđača, poslednji prvi.
+- `POST /api/ja/ponudjac/rezervacije/{id}/prihvati`: samo `NA_CEKANJU`, inače **409**.
+- `POST /api/ja/ponudjac/rezervacije/{id}/odbij`: telo `{ "razlog": "..." }` (obavezno, do 500 znakova); samo
+  `NA_CEKANJU`, inače **409**.
+- Rezervacija za tuđu uslugu: **404**. Korisnik bez uloge `PONUDJAC`: **403**.
+
+### `Rezervacija`
+
+```json
+{
+  "id": 1,
+  "status": "PLACENA",
+  "usluga": { "slug": "kalemegdan-dorcol", "naziv": "Kalemegdan i Dorćol", "grad": "beograd",
+              "kategorija": "znamenitosti", "slika": { "url": "...", "autor": "...", "licenca": "...", "izvor": "..." } },
+  "ponudjac": { "slug": "marko-petrovic", "ime": "Marko Petrović", "boja": "#2f6f3e", "verifikovan": true },
+  "turista": { "ime": "Tea Turistić", "email": "tea@primer.rs", "telefon": "+381 64 111 2222" },
+  "datum": "2026-12-20",
+  "brojOsoba": 3,
+  "napomena": "Dolazimo sa decom.",
+  "stepen": "2–6 osoba",
+  "cenaStepena": 1800,
+  "po": "osoba",
+  "ukupno": 5400,
+  "razlogOdbijanja": null,
+  "poslato": "2026-12-05T18:13:31Z",
+  "odluceno": "2026-12-05T18:20:02Z",
+  "placeno": "2026-12-05T18:25:40Z",
+  "placanjeRef": "DEMO-000001"
+}
+```
+
+- Iznosi su u dinarima (ceo broj), frontend ih preračunava u izabranu valutu.
+- `usluga.naziv`, `stepen`, `cenaStepena` i `ukupno` se čuvaju pri slanju zahteva: kasnija izmena cena ih ne menja.
+- Ako ponuđač obriše uslugu, rezervacija ostaje: `usluga.slug`, `grad`, `kategorija` i `slika` su tada `null`.
+- `slika` je naslovna slika usluge ili `null`. `telefon` turiste je `null` ako ga nije uneo.
+
+---
+
 ## Šta još nije u ugovoru (dogovaramo kasnije)
 
-- Rezervacije (dogovor tima: turista šalje zahtev, ponuđač prihvata ili odbija, **plaća se karticom preko
-  platforme**, ne na licu mesta; treba izabrati platni servis). Na frontendu je sada dugme „uskoro“.
+- Pravo plaćanje karticom (platni servis i nalog trgovca), otkazivanje plaćene rezervacije uz povraćaj novca,
+  podsetnici i obaveštenja emailom.
 - Plaćena promocija usluga (dogovor tima, cene ispod).
-- Polja naloga: ime, prezime, telefon (stranica `/nalog`).
 - Pisanje recenzija.
 - Postavljanje fotografija (za usluge i, eventualno, profil).
 - Ostala administracija (uloga `ADMIN`): sakrivanje usluga, blokiranje naloga, dodela uloge `ADMIN` iz aplikacije.

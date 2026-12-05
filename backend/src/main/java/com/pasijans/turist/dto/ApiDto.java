@@ -146,4 +146,29 @@ public final class ApiDto {
 	public record ZahtevPonudjacaKratkoDto(Long id, String status, String ime, String grad, boolean pravnoLice,
 			KorisnikKratkoDto korisnik, Instant poslato, Instant odluceno) {
 	}
+
+	/**
+	 * Usluga u rezervaciji. {@code slug}, {@code grad}, {@code kategorija} i {@code slika} su null ako je usluga
+	 * obrisana; {@code naziv} je sacuvan pri slanju zahteva.
+	 */
+	public record RezervisanaUslugaDto(String slug, String naziv, String grad, String kategorija, SlikaDto slika) {
+	}
+
+	/** Kontakt turiste (vidi ga ponudjac). {@code ime} je puno ime. */
+	public record KontaktDto(String ime, String email, String telefon) {
+	}
+
+	/**
+	 * Rezervacija (turista vidi svoje, ponudjac zahteve za svoje usluge). Iznosi su u dinarima.
+	 *
+	 * @param status      "NA_CEKANJU" | "PRIHVACENA" | "PLACENA" | "ODBIJENA" | "OTKAZANA"
+	 * @param stepen      oznaka cenovnog stepena koji vazi za broj osoba
+	 * @param cenaStepena cena tog stepena, {@code po} kao u cenama usluge ("osoba" | "grupa" | "noc")
+	 * @param ukupno      iznos za placanje
+	 */
+	public record RezervacijaDto(Long id, String status, RezervisanaUslugaDto usluga, PonudjacKratkoDto ponudjac,
+			KontaktDto turista, LocalDate datum, int brojOsoba, String napomena, String stepen, long cenaStepena,
+			String po, long ukupno, String razlogOdbijanja, Instant poslato, Instant odluceno, Instant placeno,
+			String placanjeRef) {
+	}
 }

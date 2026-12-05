@@ -217,4 +217,21 @@ public final class ZahtevDto {
 			@Pattern(regexp = "osoba|grupa|noc", message = "Obračun mora biti osoba, grupa ili noc.")
 			String po) {
 	}
+
+	/** POST /api/ja/rezervacije. Da je datum od sutra i da broj osoba odgovara cenama proverava servis. */
+	public record RezervacijaZahtev(
+			@NotBlank(message = "Izaberite uslugu.")
+			String usluga,
+
+			@NotNull(message = "Izaberite datum.")
+			LocalDate datum,
+
+			@NotNull(message = "Unesite broj osoba.")
+			@Min(value = 1, message = "Najmanje 1 osoba.")
+			@Max(value = 1000, message = "Prevelik broj osoba.")
+			Integer brojOsoba,
+
+			@Size(max = 500, message = "Najviše 500 znakova.")
+			String napomena) {
+	}
 }

@@ -63,7 +63,7 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(JAVNO).permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
-						.requestMatchers("/api/ja/usluge", "/api/ja/usluge/**").hasRole("PONUDJAC")
+						.requestMatchers("/api/ja/usluge", "/api/ja/usluge/**", "/api/ja/ponudjac/**").hasRole("PONUDJAC")
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(o -> o
 						.jwt(j -> j.jwtAuthenticationConverter(konverter))

@@ -81,7 +81,7 @@ public final class ApiMapper {
 		};
 	}
 
-	static String jedinica(JedinicaCene j) {
+	public static String jedinica(JedinicaCene j) {
 		return switch (j) {
 			case OSOBA -> "osoba";
 			case GRUPA -> "grupa";

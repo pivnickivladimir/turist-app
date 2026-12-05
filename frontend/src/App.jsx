@@ -11,6 +11,7 @@ import Nalog, { NalogProfil } from './pages/Nalog'
 import Pocetna from './pages/Pocetna'
 import PostaniPonudjac from './pages/PostaniPonudjac'
 import Prijava from './pages/Prijava'
+import { MojeRezervacije, RezervacijeGostiju } from './pages/Rezervacije'
 import Ponudjac from './pages/Ponudjac'
 import Usluga from './pages/Usluga'
 import Usluge from './pages/Usluge'
@@ -50,6 +51,8 @@ export default function App() {
         <Route path="/nalog" element={<ZasticenaRuta><Nalog /></ZasticenaRuta>}>
           <Route index element={<NalogProfil />} />
           <Route path="omiljene" element={<Omiljene />} />
+          <Route path="rezervacije" element={<MojeRezervacije />} />
+          <Route path="rezervacije-gostiju" element={<ZasticenaRuta uloga="PONUDJAC"><RezervacijeGostiju /></ZasticenaRuta>} />
           <Route path="usluge" element={<ZasticenaRuta uloga="PONUDJAC"><MojeUsluge /></ZasticenaRuta>} />
           <Route path="usluge/nova" element={<ZasticenaRuta uloga="PONUDJAC"><FormaUsluge /></ZasticenaRuta>} />
           <Route path="usluge/:slug" element={<ZasticenaRuta uloga="PONUDJAC"><FormaUsluge /></ZasticenaRuta>} />

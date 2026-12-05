@@ -11,7 +11,8 @@ const TABOVI = [
   { naziv: 'Profil', putanja: '/nalog' },
   { naziv: 'Moje usluge', putanja: '/nalog/usluge', samoPonudjac: true },
   { naziv: 'Omiljene', putanja: '/nalog/omiljene' },
-  { naziv: 'Rezervacije', uskoro: true },
+  { naziv: 'Rezervacije', putanja: '/nalog/rezervacije' },
+  { naziv: 'Rezervacije gostiju', putanja: '/nalog/rezervacije-gostiju', samoPonudjac: true },
 ]
 
 // "/nalog": kontrolna tabla prijavljenog korisnika. Zaglavlje i tabovi su zajednički, a tab je podstranica (Outlet).

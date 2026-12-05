@@ -46,10 +46,16 @@ export default function NalogMeni() {
           <Link role="menuitem" to="/nalog/omiljene" onClick={zatvori}>
             Omiljene
           </Link>
+          <Link role="menuitem" to="/nalog/rezervacije" onClick={zatvori}>
+            Rezervacije
+          </Link>
           {jePonudjac ? (
             <>
               <Link role="menuitem" to="/nalog/usluge" onClick={zatvori}>
                 Moje usluge
+              </Link>
+              <Link role="menuitem" to="/nalog/rezervacije-gostiju" onClick={zatvori}>
+                Rezervacije gostiju
               </Link>
               <Link role="menuitem" to={`/ponudjac/${korisnik.ponudjac}`} onClick={zatvori}>
                 Moj javni profil
